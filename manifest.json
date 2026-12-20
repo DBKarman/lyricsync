@@ -1,0 +1,24 @@
+{
+    "name": "Lyricsync - .lrc Generator & Editor",
+    "short_name": "Lyricsync",
+    "description": "Free, private, offline-ready browser app for synchronizing song lyrics into .lrc, .srt, and .vtt files.",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#131417",
+    "theme_color": "#000000",
+    "icons": [
+        {
+            "src": "./icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "./apple-touch-icon.png",
+            "sizes": "180x180",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}

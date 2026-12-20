@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Lyricsync Comprehensive Test Suite v2.0</title>
+        <style>
+            * { box-sizing: border-box; }
+            body {
+                font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                background: #131417;
+                color: #f1f5f9;
+                margin: 0;
+                padding: 20px;
+                line-height: 1.5;
+                font-size: 13px;
+            }
+            header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 12px;
+                padding-bottom: 14px;
+                border-bottom: 1px solid #2e3440;
+                margin-bottom: 16px;
+            }
+            h1 { margin: 0; font-size: 1.25rem; color: #22b9e3; }
+            .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+            .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+            .filter-btn {
+                background: #2c3346;
+                color: #f1f5f9;
+                border: 1px solid #4a5568;
+                border-radius: 4px;
+                padding: 4px 10px;
+                font-family: inherit;
+                font-size: 12px;
+                text-decoration: none;
+                cursor: pointer;
+            }
+            .filter-btn:hover, .filter-btn.active {
+                background: #2874ed;
+                border-color: #22b9e3;
+            }
+            .grep-input {
+                background: #1a202d;
+                color: #f1f5f9;
+                border: 1px solid #4a5568;
+                border-radius: 4px;
+                padding: 4px 8px;
+                font-family: inherit;
+                font-size: 12px;
+                width: 200px;
+            }
+            #summary {
+                padding: 10px 14px;
+                border-radius: 6px;
+                background: #1f2839;
+                border: 1px solid #323c50;
+                font-size: 1rem;
+                font-weight: 700;
+                margin-bottom: 16px;
+            }
+            #summary.all-pass { border-color: #22c55e; color: #49fc7c; }
+            #summary.has-fail { border-color: #ef4444; color: #ff6b6b; }
+            .suite-block {
+                margin-bottom: 14px;
+                background: #1a202d;
+                border: 1px solid #2c3346;
+                border-radius: 6px;
+                padding: 10px 14px;
+            }
+            .suite-title { margin: 0 0 8px; color: #22b9e3; font-size: 0.95rem; }
+            .suite-tag {
+                display: inline-block;
+                margin-left: 8px;
+                padding: 1px 6px;
+                border-radius: 3px;
+                background: #2c3346;
+                color: #cbd5e1;
+                font-size: 10px;
+                text-transform: uppercase;
+            }
+            .test-list { list-style: none; margin: 0; padding: 0; }
+            .test-item { padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+            .test-item:last-child { border-bottom: 0; }
+            .status-pass { color: #49fc7c; }
+            .status-fail { color: #ff6b6b; font-weight: 700; }
+            .status-skip { color: #f59e0b; }
+            .duration { color: #64748b; margin-left: 8px; font-size: 11px; }
+            .error-detail {
+                margin: 4px 0 4px 18px;
+                padding: 6px 10px;
+                background: #2b1418;
+                border-left: 3px solid #ef4444;
+                color: #fecaca;
+                white-space: pre-wrap;
+            }
+            #e2e-stage {
+                position: fixed;
+                left: -9999px;
+                top: 0;
+                width: 2000px;
+                height: 1100px;
+                overflow: hidden;
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>Lyricsync Test Suite v2.0</h1>
+            <div class="controls">
+                <nav class="filters" aria-label="Test suite filters">
+                    <a class="filter-btn" data-mode="all" href="?mode=all">All</a>
+                    <a class="filter-btn" data-mode="unit" href="?mode=unit">Unit</a>
+                    <a class="filter-btn" data-mode="matrix" href="?mode=matrix">Matrix</a>
+                    <a class="filter-btn" data-mode="dsp" href="?mode=dsp">DSP</a>
+                    <a class="filter-btn" data-mode="accuracy" href="?mode=accuracy">Accuracy</a>
+                    <a class="filter-btn" data-mode="integration" href="?mode=integration">Integration</a>
+                    <a class="filter-btn" data-mode="e2e" href="?mode=e2e">E2E</a>
+                    <a class="filter-btn" data-mode="security" href="?mode=security">Security</a>
+                    <a class="filter-btn" data-mode="leaks" href="?mode=leaks">Leaks</a>
+                    <a class="filter-btn" data-mode="fuzz" href="?mode=fuzz">Fuzz</a>
+                    <a class="filter-btn" data-mode="perf" href="?mode=perf">Perf</a>
+                    <a class="filter-btn" id="shuffleLink" href="?mode=all&shuffle=1">Shuffle</a>
+                </nav>
+                <form id="grepForm">
+                    <input id="grepInput" class="grep-input" type="search" placeholder="Filter test name…" aria-label="Filter test name" />
+                </form>
+            </div>
+        </header>
+
+        <div id="summary">Running tests…</div>
+        <div id="results"></div>
+        <div id="e2e-stage" aria-hidden="true"></div>
+        <script id="test-report-json" type="application/json">{}</script>
+
+        <!-- ALL Production Source Modules Under Test -->
+        <script src="../js/core/eventBus.js"></script>
+        <script src="../js/core/debug.js"></script>
+        <script src="../js/core/commands.js"></script>
+        <script src="../js/domain/lrc.js"></script>
+        <script src="../js/domain/syncStrategies.js"></script>
+        <script src="../js/domain/vocalIsolator.js"></script>
+        <script src="../js/domain/aligner.js"></script>
+        <script src="../js/domain/formats.js"></script>
+        <script src="../js/core/store.js"></script>
+        <script src="../js/services/tagReader.js"></script>
+        <script src="../js/services/waveform.js"></script>
+        <script src="../js/services/draftStorage.js"></script>
+        <script src="../js/services/download.js"></script>
+        <script src="../js/services/autoSync.js"></script>
+        <script src="../js/services/audio.js"></script>
+        <script src="../js/controllers/workflowController.js"></script>
+        <script src="../js/commands/defaultCommands.js"></script>
+        <script src="../js/ui/notifications.js"></script>
+        <script src="../js/ui/modal.js"></script>
+        <script src="../js/ui/navView.js"></script>
+        <script src="../js/ui/lyricsView.js"></script>
+        <script src="../js/ui/uploadView.js"></script>
+        <script src="../js/ui/songInfoView.js"></script>
+        <script src="../js/ui/optionsView.js"></script>
+        <script src="../js/ui/syncTableView.js"></script>
+        <script src="../js/ui/waveformView.js"></script>
+        <script src="../js/ui/playerBarView.js"></script>
+        <script src="../js/ui/moreMenuView.js"></script>
+        <script src="../js/ui/autoSyncView.js"></script>
+        <script src="../js/ui/karaokeView.js"></script>
+
+        <!-- Modular TestFramework v3 -->
+        <script src="framework/assertions.js"></script>
+        <script src="framework/clock.js"></script>
+        <script src="framework/isolation.js"></script>
+        <script src="framework/a11y-and-layout.js"></script>
+        <script src="framework/fixtures.js"></script>
+        <script src="framework/runner.js"></script>
+
+        <!-- Layer 1: 100% File + Branch Unit Suites -->
+        <script src="unit/core.test.js"></script>
+        <script src="unit/domain.test.js"></script>
+        <script src="unit/aligner.test.js"></script>
+        <script src="unit/services.test.js"></script>
+        <script src="unit/controllers.test.js"></script>
+        <script src="unit/ui-views.test.js"></script>
+        <script src="unit/ui-and-services-branches.test.js"></script>
+        <script src="unit/qol-and-fixes.test.js"></script>
+        <script src="unit/worker.test.js"></script>
+        <script src="unit/whisper-worker.test.js"></script>
+
+        <!-- Layer 2: Combinatorial & Model-Based Matrices -->
+        <script src="matrix/option-interlinking.test.js"></script>
+        <script src="matrix/mode-format-matrix.test.js"></script>
+        <script src="matrix/store-state-machine.test.js"></script>
+
+        <!-- Layer 3: Quantitative DSP Verification -->
+        <script src="dsp/vocal-isolator.dsp.test.js"></script>
+        <script src="dsp/waveform-crossover.dsp.test.js"></script>
+
+        <!-- Layer 4: Deterministic AI Alignment Accuracy Corpus -->
+        <script src="accuracy/aligner-corpus.test.js"></script>
+
+        <!-- Layer 5: Integration & Service Worker Contract -->
+        <script src="integration/pwa-sw.test.js"></script>
+        <script src="integration/roundtrip.test.js"></script>
+
+        <!-- Layer 6 & 8: Full-App E2E, Complete Shortcuts, Responsive, Classic Theme & WCAG Contrast -->
+        <script src="e2e/workflow.e2e.test.js"></script>
+        <script src="e2e/sync-modes.e2e.test.js"></script>
+        <script src="e2e/exports-and-ai.e2e.test.js"></script>
+        <script src="e2e/shortcuts-complete.e2e.test.js"></script>
+        <script src="e2e/responsive-a11y.e2e.test.js"></script>
+
+        <!-- Layer 9 & 10: Security Penetration, Resource Leaks, Seeded Fuzz & Performance Budgets -->
+        <script src="security/security.test.js"></script>
+        <script src="leaks/resource-leaks.test.js"></script>
+        <script src="fuzz/fuzz.test.js"></script>
+        <script src="perf/perf.test.js"></script>
+
+        <script>
+            (function () {
+                'use strict';
+
+                const params = new URLSearchParams(location.search);
+                const mode = params.get('mode') || 'all';
+                const grep = params.get('grep') || '';
+                const shuffle = params.get('shuffle') === '1';
+
+                document.querySelectorAll('.filter-btn[data-mode]').forEach(function (el) {
+                    el.classList.toggle('active', el.dataset.mode === mode);
+                });
+                const shuffleLink = document.getElementById('shuffleLink');
+                if (shuffleLink) shuffleLink.classList.toggle('active', shuffle);
+
+                const grepInput = document.getElementById('grepInput');
+                grepInput.value = grep;
+                document.getElementById('grepForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const next = new URLSearchParams(location.search);
+                    if (grepInput.value.trim()) next.set('grep', grepInput.value.trim());
+                    else next.delete('grep');
+                    location.search = next.toString();
+                });
+
+                const summaryEl = document.getElementById('summary');
+                const resultsEl = document.getElementById('results');
+                const reportJsonEl = document.getElementById('test-report-json');
+                const suiteLists = Object.create(null);
+
+                function getSuiteList(suiteName, tag) {
+                    if (suiteLists[suiteName]) return suiteLists[suiteName];
+                    const block = document.createElement('section');
+                    block.className = 'suite-block';
+                    const h2 = document.createElement('h2');
+                    h2.className = 'suite-title';
+                    h2.textContent = suiteName;
+                    if (tag) {
+                        const badge = document.createElement('span');
+                        badge.className = 'suite-tag';
+                        badge.textContent = tag;
+                        h2.appendChild(badge);
+                    }
+                    const ul = document.createElement('ul');
+                    ul.className = 'test-list';
+                    block.appendChild(h2);
+                    block.appendChild(ul);
+                    resultsEl.appendChild(block);
+                    suiteLists[suiteName] = ul;
+                    return ul;
+                }
+
+                window.TestFramework.runAll({
+                    mode: mode,
+                    grep: grep,
+                    shuffle: shuffle,
+                    onTestComplete: function (entry) {
+                        const ul = getSuiteList(entry.suite, entry.tag);
+                        const li = document.createElement('li');
+                        li.className = 'test-item';
+
+                        const badge = document.createElement('span');
+                        badge.className =
+                            entry.status === 'passed'
+                                ? 'status-pass'
+                                : entry.status === 'failed'
+                                ? 'status-fail'
+                                : 'status-skip';
+                        badge.textContent = entry.status.toUpperCase() + ': ';
+
+                        const nameSpan = document.createElement('span');
+                        nameSpan.textContent = entry.name;
+
+                        const durSpan = document.createElement('span');
+                        durSpan.className = 'duration';
+                        durSpan.textContent = '(' + entry.durationMs + 'ms)';
+
+                        li.appendChild(badge);
+                        li.appendChild(nameSpan);
+                        li.appendChild(durSpan);
+
+                        if (entry.error) {
+                            const detail = document.createElement('div');
+                            detail.className = 'error-detail';
+                            detail.textContent = entry.error;
+                            li.appendChild(detail);
+                        }
+
+                        ul.appendChild(li);
+                    },
+                }).then(function (report) {
+                    const summaryText =
+                        'TOTAL: ' +
+                        report.total +
+                        ' | PASSED: ' +
+                        report.passed +
+                        ' | FAILED: ' +
+                        report.failed +
+                        ' | SKIPPED: ' +
+                        report.skipped +
+                        ' (' +
+                        report.durationMs +
+                        'ms)' +
+                        (report.shuffled ? ' [shuffle seed=' + report.seed + ']' : '');
+
+                    summaryEl.textContent = summaryText;
+                    summaryEl.className = report.failed === 0 ? 'all-pass' : 'has-fail';
+                    document.body.dataset.testStatus = report.failed === 0 ? 'passed' : 'failed';
+
+                    const serialized = JSON.stringify({
+                        total: report.total,
+                        passed: report.passed,
+                        failed: report.failed,
+                        skipped: report.skipped,
+                        durationMs: report.durationMs,
+                        shuffled: report.shuffled,
+                        seed: report.seed,
+                        results: report.results,
+                    });
+                    reportJsonEl.textContent = serialized;
+
+                    if (params.get('report') === '1') {
+                        fetch('/__test_report', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: serialized,
+                        }).catch(function () {});
+                    }
+                });
+            })();
+        </script>
+    </body>
+</html>

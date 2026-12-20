@@ -1,0 +1,16 @@
+# Test & coverage outputs
+test-results/
+coverage/
+__pycache__/
+*.pyc
+*.pyo
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/

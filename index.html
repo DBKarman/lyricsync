@@ -2,157 +2,456 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
-        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="Lyricsync - Free, private, offline-capable .lrc synchronized lyrics creator and editor for music players."
+        />
+        <meta name="theme-color" content="#000000" />
+        <meta name="apple-mobile-web-app-title" content="Lyricsync" />
+        <meta property="og:title" content="Lyricsync - .lrc Generator &amp; Creator" />
+        <meta
+            property="og:description"
+            content="Synchronize song lyrics line-by-line or word-by-word directly in your browser. Exports .lrc, Enhanced .lrc, .srt, and .vtt."
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://dbkarman.github.io/lyricsync/" />
+        <link rel="canonical" href="https://dbkarman.github.io/lyricsync/" />
+        <link rel="icon" type="image/svg+xml" href="icon.svg" />
+        <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+        <link rel="manifest" href="manifest.json" />
         <meta
             name="google-site-verification"
             content="agrQ9dIW2IbFZfmnE1eSSz74bgLgNhQ2-eat7HYI1Nw"
         />
         <title>lrc Generator/Creator | Lyricsync</title>
-        <script src="jquery.js"></script>
         <link rel="stylesheet" href="style.css" />
     </head>
 
     <body>
-        <div id="topBar">
+        <header id="topBar">
             <h1 id="logoHeader">Lyricsync</h1>
-            <span id="topBarButtonsSpan">
-                <button class="topBarButton" id="topBarEntryLyricsButton">
+            <nav id="topBarButtonsSpan" aria-label="Workflow steps">
+                <button
+                    type="button"
+                    class="topBarButton active"
+                    id="topBarEntryLyricsButton"
+                    data-step="1"
+                    data-full-label="Enter Lyrics"
+                    data-short-label="1"
+                >
                     Enter Lyrics
                 </button>
-                <button class="topBarButton" id="topBarUploadFileButton">
+                <button
+                    type="button"
+                    class="topBarButton"
+                    id="topBarUploadFileButton"
+                    data-step="2"
+                    data-full-label="Upload File"
+                    data-short-label="2"
+                >
                     Upload File
                 </button>
-                <button class="topBarButton" id="topBarSongInfoButton">
+                <button
+                    type="button"
+                    class="topBarButton"
+                    id="topBarSongInfoButton"
+                    data-step="3"
+                    data-full-label="Song Info"
+                    data-short-label="3"
+                >
                     Song Info
                 </button>
-                <button class="topBarButton" id="topBarSyncLinesButton">
+                <button
+                    type="button"
+                    class="topBarButton"
+                    id="topBarSyncLinesButton"
+                    data-step="4"
+                    data-full-label="Synchronise Lines"
+                    data-short-label="4"
+                >
                     Synchronise Lines
                 </button>
-                <button class="topBarButton" id="topBarSettings">
-                    <img id="cogIcon" src="cog-icon.png" alt="" />
+                <button
+                    type="button"
+                    class="topBarButton topBarOptionsBtn"
+                    id="topBarOptionsButton"
+                    data-step="5"
+                    data-full-label="⚙"
+                    data-short-label="⚙"
+                    title="Sync options &amp; settings"
+                    aria-label="Options"
+                >
+                    ⚙
+                </button>
+            </nav>
+        </header>
+
+        <div id="draftRestoreBar" class="draftRestoreBar hidden" role="region" aria-label="Session draft recovery">
+            <span id="draftRestoreText">Unsaved session draft found from this tab.</span>
+            <span class="draftRestoreActions">
+                <button type="button" id="restoreDraftButton" class="miniActionBtn miniActionPrimary">
+                    Restore Draft
+                </button>
+                <button type="button" id="dismissDraftButton" class="miniActionBtn">
+                    Dismiss
                 </button>
             </span>
         </div>
 
-        <!-- 1ST SCREEN -->
-        <main id="enterLyricsScreen">
-            <textarea id="lyricsTextArea" rows="5"></textarea>
-            <span class="licence">
-                <p>
-                    Under
-                    <a
-                        class="licenceLink noselect"
-                        href="https://docs.google.com/document/d/1LDd1bxplYppT2zwCSnVgR--dJZhqC3MEKt6Auwc-UXU/edit?usp=sharing"
-                        target="_blank"
-                        >MIT</a
-                    >
-                    licence
-                </p>
-            </span>
-        </main>
-
-        <main id="uploadFileScreen" class="hidden">
-            <h2>Upload File</h2>
-
-            <p>
-                Select the audio file you want to synchronize the lyrics with,
-                <span id="supportedFormatsHelp" class="noselect">
-                    supported formats & browsers
+        <main id="appMain">
+            <!-- 1ST SCREEN -->
+            <section id="enterLyricsScreen" aria-label="Enter Lyrics">
+                <div class="lyricsSubBar">
+                    <input
+                        type="file"
+                        id="lyricsFileImportInput"
+                        class="hidden"
+                        accept=".lrc,.srt,.vtt,.txt,text/plain"
+                    />
+                    <button type="button" id="importLyricsFileBtn" class="subBarBtn">
+                        Import File (.lrc / .srt / .vtt)
+                    </button>
+                    <button type="button" id="cleanBlankLinesBtn" class="subBarBtn">
+                        Remove Blank Lines
+                    </button>
+                    <button type="button" id="stripSectionTagsBtn" class="subBarBtn">
+                        Strip [Sections]
+                    </button>
+                    <button type="button" id="trimSpacesBtn" class="subBarBtn">
+                        Trim Spaces
+                    </button>
+                    <button type="button" id="clearLyricsBtn" class="subBarBtn">
+                        Clear
+                    </button>
+                    <span class="subBarSpacer"></span>
+                    <span id="lyricsStats" class="lyricsStats" aria-live="polite">0 lines</span>
+                    <button type="button" id="lyricsNextBtn" class="subBarBtn subBarNextBtn">
+                        Next &rarr;
+                    </button>
+                </div>
+                <textarea
+                    id="lyricsTextArea"
+                    rows="5"
+                    aria-label="Song lyrics"
+                    placeholder="Copy &amp; paste lyrics into here (or drop an .lrc / .srt / .vtt file)&#10;You can find lyrics from e.g. Musixmatch"
+                    spellcheck="false"
+                ></textarea>
+                <span class="licence">
+                    Made with ❤️ by
+                    <a class="licenceLink noselect" href="https://github.com/DBKarman" target="_blank" rel="noopener">DBK</a>
                 </span>
-            </p>
+            </section>
 
-            Drag and Drop a file or click:
-            <input
-                id="fileSelector"
-                type="file"
-                accept="   
-        audio/wav,
-        audio/mp4,
-        audio/mpeg, 
-        audio/flac, 
-        audio/aac,
-        audio/aacp,
-        audio/ogg,
-        "
-            />
-            <span class="licence"
-                >Under
-                <a class="licenceLink" href="/Licence">MIT</a> licence</span
-            >
-        </main>
+            <!-- 2ND SCREEN -->
+            <section id="uploadFileScreen" class="hidden" aria-label="Upload File">
+                <h2>Upload File</h2>
 
-        <main id="songInfoScreen">
-            <h2>Enter song information</h2>
-            <p class="SongInfoTextInputParagraph">
-                <input
-                    type="text"
-                    class="SongInfoTextInput"
-                    id="SongNameInput"
-                    placeholder="Song Name"
-                />
-            </p>
-            <p class="SongInfoTextInputParagraph">
-                <input
-                    type="text"
-                    class="SongInfoTextInput"
-                    id="ArtistNameInput"
-                    placeholder="Artist Name"
-                />
-            </p>
-            <p class="SongInfoTextInputParagraph">
-                <input
-                    type="text"
-                    class="SongInfoTextInput"
-                    id="AlbumNameInput"
-                    placeholder="Album Name"
-                />
-            </p>
-            <p>
-                <label for="timeOffset">Adjust time offset:</label>
-                <select name="timeOffset" id="cogPopupSelectTimeOffset">
-                    <option value="0">-0.000s</option>
-                    <option value="0.050">-0.050s</option>
-                    <option value="0.100">-0.100s</option>
-                    <option value="0.150" selected>-0.150s</option>
-                    <option value="0.200">-0.200s</option>
-                    <option value="0.250">-0.250s</option>
-                    <option value="0.300">-0.300s</option>
-                    <option value="0.350">-0.350s</option>
-                    <option value="0.400">-0.400s</option>
-                    <option value="0.450">-0.450s</option>
-                    <option value="0.500">-0.500s</option>
-                </select>
-            </p>
-        </main>
+                <p>
+                    Select the audio file you want to synchronize the lyrics with,
+                    <button type="button" id="supportedFormatsHelp" class="inlineLinkButton noselect">
+                        supported formats &amp; browsers
+                    </button>
+                </p>
 
-        <main id="syncLyricsScreen" class="hidden">
-            <table id="lyricsTable">
-                <!-- <tr>
-                <td>0:00</td>
-                <td>Lyr</td>
-            </tr>
-            <tr>
-                <td>2:43</td>
-                <td>Lyr</td>
-            </tr>
-            <tr>
-                <td>6:54</td>
-                <td>Lyr</td>
-            </tr> -->
-            </table>
+                <div id="dropZone" class="uploadRow">
+                    <span class="uploadDropHint">Drag and Drop a file or click:</span>
+                    <label for="fileSelector" id="fileSelectorBtn" class="fileSelectorBtn noselect">
+                        Choose Audio File
+                    </label>
+                    <input
+                        id="fileSelector"
+                        class="srOnlyFileInput"
+                        type="file"
+                        accept="audio/wav,audio/mp4,audio/mpeg,audio/flac,audio/aac,audio/aacp,audio/ogg,audio/*,.mp3,.wav,.flac,.ogg,.m4a,.aac,.opus"
+                    />
+                </div>
+                <p id="loadedFileStatus" class="loadedFileStatus hidden" aria-live="polite"></p>
+                <p id="embeddedLyricsPrompt" class="embeddedLyricsPrompt hidden">
+                    <span>Embedded lyrics were detected inside this audio file.</span>
+                    <button type="button" id="importEmbeddedLyricsBtn" class="miniActionBtn miniActionPrimary">
+                        Load Into Lyrics
+                    </button>
+                </p>
+                <p class="screenFooterRow">
+                    <button type="button" id="uploadNextBtn" class="miniActionBtn miniActionPrimary">
+                        Next: Song Info &rarr;
+                    </button>
+                </p>
+
+                <span class="licence">
+                    Made with ❤️ by
+                    <a class="licenceLink" href="https://github.com/DBKarman" target="_blank" rel="noopener">DBK</a>
+                </span>
+            </section>
+
+            <!-- 3RD SCREEN -->
+            <section id="songInfoScreen" class="hidden" aria-label="Enter song information">
+                <h2>Enter song information</h2>
+                <form id="songInfoForm" novalidate>
+                    <p class="SongInfoTextInputParagraph">
+                        <input
+                            type="text"
+                            class="SongInfoTextInput"
+                            id="SongNameInput"
+                            placeholder="Song Name"
+                            aria-label="Song Name"
+                            autocomplete="off"
+                        />
+                    </p>
+                    <p class="SongInfoTextInputParagraph">
+                        <input
+                            type="text"
+                            class="SongInfoTextInput"
+                            id="ArtistNameInput"
+                            placeholder="Artist Name"
+                            aria-label="Artist Name"
+                            autocomplete="off"
+                        />
+                    </p>
+                    <p class="SongInfoTextInputParagraph">
+                        <input
+                            type="text"
+                            class="SongInfoTextInput"
+                            id="AlbumNameInput"
+                            placeholder="Album Name"
+                            aria-label="Album Name"
+                            autocomplete="off"
+                        />
+                    </p>
+                    <p class="SongInfoTextInputParagraph">
+                        <input
+                            type="text"
+                            class="SongInfoTextInput"
+                            id="SyncedByInput"
+                            placeholder="Synced By (optional)"
+                            aria-label="Synced By"
+                            autocomplete="off"
+                        />
+                    </p>
+                    <p>
+                        <label for="cogPopupSelectTimeOffset">Adjust time offset:</label>
+                        <select name="timeOffset" id="cogPopupSelectTimeOffset">
+                            <option value="-0.250">+0.250s</option>
+                            <option value="-0.150">+0.150s</option>
+                            <option value="-0.050">+0.050s</option>
+                            <option value="0">0.000s</option>
+                            <option value="0.050">-0.050s</option>
+                            <option value="0.100">-0.100s</option>
+                            <option value="0.150" selected>-0.150s</option>
+                            <option value="0.200">-0.200s</option>
+                            <option value="0.250">-0.250s</option>
+                            <option value="0.300">-0.300s</option>
+                            <option value="0.350">-0.350s</option>
+                            <option value="0.400">-0.400s</option>
+                            <option value="0.450">-0.450s</option>
+                            <option value="0.500">-0.500s</option>
+                        </select>
+                    </p>
+                    <p class="songInfoOptionsHint">
+                        <button type="button" id="openOptionsFromInfoBtn" class="inlineLinkButton">
+                            Sync modes &amp; advanced options…
+                        </button>
+                    </p>
+                    <p class="screenFooterRow">
+                        <button type="submit" id="songInfoNextBtn" class="miniActionBtn miniActionPrimary">
+                            Continue to Sync &rarr;
+                        </button>
+                    </p>
+                </form>
+            </section>
+
+            <!-- 4TH SCREEN -->
+            <section id="syncLyricsScreen" class="hidden" aria-label="Synchronise Lines">
+                <div id="activeModesBanner" class="activeModesBanner hidden" aria-live="polite"></div>
+                <div id="syncStatusBar" class="syncStatusBar">
+                    <div class="syncStatusLeft">
+                        <span id="syncProgressText" class="syncProgressText">Synced: 0 / 0</span>
+                        <button type="button" id="jumpUnsyncedBtn" class="statusPillBtn hidden">
+                            Next Unsynced
+                        </button>
+                        <button type="button" id="jumpFlaggedBtn" class="statusPillBtn statusPillFlag hidden">
+                            ⚑ 0 Flagged
+                        </button>
+                        <button type="button" id="jumpOutOfOrderBtn" class="statusPillBtn statusPillWarn hidden">
+                            ⚠ 0 Out of Order
+                        </button>
+                    </div>
+                    <div class="syncStatusRight">
+                        <button type="button" id="studioAutoFollowBtn" class="statusPillBtn" aria-pressed="false" title="Auto-scroll table to follow playback">
+                            Follow
+                        </button>
+                        <button type="button" id="studioUndoBtn" class="statusPillBtn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+                            Undo
+                        </button>
+                        <button type="button" id="studioRedoBtn" class="statusPillBtn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+                            Redo
+                        </button>
+                    </div>
+                </div>
+                <table id="lyricsTable">
+                    <tbody id="lyricsTableBody"></tbody>
+                </table>
+            </section>
+
+            <!-- 5TH SCREEN: OPTIONS -->
+            <section id="optionsScreen" class="hidden" aria-label="Options">
+                <div class="optionsHeader">
+                    <h2>Options &amp; Sync Modes</h2>
+                    <button type="button" id="optionsBackButton" class="miniActionBtn">
+                        &larr; Back
+                    </button>
+                </div>
+
+                <div class="optionsGroup">
+                    <h3>Syncing Modes</h3>
+
+                    <label class="optionToggle">
+                        <input type="checkbox" id="optHoldToSync" />
+                        <span>
+                            <strong>Hold-to-Sync (Start &amp; End Timing)</strong>
+                            <small>Hold Sync for line start time, release for line end time (great for .srt/.vtt and pauses).</small>
+                        </span>
+                    </label>
+
+                    <label class="optionToggle">
+                        <input type="checkbox" id="optAutoClearLater" checked />
+                        <span>
+                            <strong>Auto-clear later timestamps on re-sync</strong>
+                            <small>Turn off to re-sync individual lines without clearing timestamps below them.</small>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="optionsGroup">
+                    <h3>Display &amp; Session</h3>
+
+                    <label class="optionToggle">
+                        <input type="checkbox" id="optShowWaveform" checked />
+                        <span>
+                            <strong>Show Audio Waveform</strong>
+                            <small>Displays a clickable waveform strip with synced line markers above the seek bar.</small>
+                        </span>
+                    </label>
+
+                    <label class="optionToggle">
+                        <input type="checkbox" id="optAutoFollowPlayback" />
+                        <span>
+                            <strong>Auto-follow playback</strong>
+                            <small>Smoothly scrolls the sync table to keep the currently singing line visible during playback.</small>
+                        </span>
+                    </label>
+
+                    <label class="optionToggle">
+                        <input type="checkbox" id="optDraftAutoSave" checked />
+                        <span>
+                            <strong>Crash-Safe Session Draft</strong>
+                            <small>Saves work in sessionStorage (cleared automatically when tab closes; no cookies).</small>
+                        </span>
+                    </label>
+
+                    <div class="optionRow">
+                        <label for="optTimeOffsetSelect">Reaction time offset:</label>
+                        <select id="optTimeOffsetSelect">
+                            <option value="-0.250">+0.250s</option>
+                            <option value="-0.150">+0.150s</option>
+                            <option value="-0.050">+0.050s</option>
+                            <option value="0">0.000s</option>
+                            <option value="0.050">-0.050s</option>
+                            <option value="0.100">-0.100s</option>
+                            <option value="0.150" selected>-0.150s</option>
+                            <option value="0.200">-0.200s</option>
+                            <option value="0.250">-0.250s</option>
+                            <option value="0.300">-0.300s</option>
+                            <option value="0.350">-0.350s</option>
+                            <option value="0.400">-0.400s</option>
+                            <option value="0.450">-0.450s</option>
+                            <option value="0.500">-0.500s</option>
+                        </select>
+                        <button type="button" id="clearDraftButton" class="miniActionBtn">
+                            Clear Saved Draft
+                        </button>
+                        <button type="button" id="resetPrefsButton" class="miniActionBtn">
+                            Reset Preferences
+                        </button>
+                    </div>
+                </div>
+
+                <div class="optionsGroup">
+                    <h3>Batch Shift All Timestamps</h3>
+                    <p class="optionsNote">
+                        Shift every synced timestamp forward or backward (e.g. <code>-0.25</code> or <code>0.5</code> seconds).
+                    </p>
+                    <div class="optionRow">
+                        <input
+                            type="number"
+                            id="batchShiftInput"
+                            class="batchShiftInput"
+                            step="0.05"
+                            value="0.10"
+                            aria-label="Seconds to shift all timestamps"
+                        />
+                        <button type="button" id="batchShiftApplyBtn" class="miniActionBtn miniActionPrimary">
+                            Apply Shift
+                        </button>
+                        <button type="button" id="batchShiftMinusBtn" class="miniActionBtn">-0.1s</button>
+                        <button type="button" id="batchShiftPlusBtn" class="miniActionBtn">+0.1s</button>
+                    </div>
+                </div>
+
+                <div class="optionsGroup optionsGroupAlpha" id="optionsAlphaGroup">
+                    <h3 class="optionsGroupHeading">
+                        Alpha Features <span class="alphaTag">ALPHA</span>
+                    </h3>
+
+                    <label class="optionToggle">
+                        <input type="checkbox" id="optWordByWord" />
+                        <span>
+                            <span class="optionTitleRow">
+                                <strong>Word-by-Word Syncing (Enhanced LRC)</strong>
+                                <span class="alphaTag">ALPHA</span>
+                            </span>
+                            <small>Tap Sync once per word to create karaoke <code>&lt;mm:ss.xx&gt;</code> timings. Turning this off reverts each line to its first word's timestamp.</small>
+                        </span>
+                    </label>
+
+                    <label class="optionToggle">
+                        <input type="checkbox" id="optDualLanguage" />
+                        <span>
+                            <span class="optionTitleRow">
+                                <strong>Dual-Language / Paired Lines Mode</strong>
+                                <span class="alphaTag">ALPHA</span>
+                            </span>
+                            <small>Each pair of lines (Original + Translation) shares one timestamp with a single tap.</small>
+                        </span>
+                    </label>
+                </div>
+
+                <p class="optionsLicenseNote">
+                    Lyricsync is open source under the
+                    <a class="inlineLinkButton" href="LICENSE" target="_blank" rel="noopener">MIT License</a>.
+                </p>
+            </section>
         </main>
 
         <div id="audioPlayerBar" class="hidden">
-            <span class="licence"
-                >Under
-                <a class="licenceLink" href="/Licence">MIT</a> licence</span
-            >
+            <span class="licence">
+                Made with ❤️ by
+                <a class="licenceLink" href="https://github.com/DBKarman" target="_blank" rel="noopener">DBK</a>
+            </span>
 
-            <audio id="audioPlayback" autostart="false" loop="false">
-                <source src="" id="audioPlaybackAudioSourceID" />
+            <audio id="audioPlayback" preload="metadata">
                 Your browser does not support Lyricsync.
             </audio>
+
+            <div id="waveformContainer" class="waveformContainer hidden">
+                <div id="waveformLoadingLabel" class="waveformLoadingLabel hidden">Decoding waveform...</div>
+                <canvas
+                    id="waveformCanvas"
+                    aria-label="3-band audio waveform seek bar (Lows, Mids, Highs)"
+                    title="Click or drag to seek, double-click to play/pause - Cobalt Blue: Lows (<250 Hz), Amber: Mids (250 Hz - 3 kHz), Ice White: Highs (>3 kHz), Brown: Lows+Mids, Cream: All 3 Bands"
+                ></canvas>
+            </div>
 
             <span id="audioPlaybackBarSpan">
                 <input
@@ -161,43 +460,162 @@
                     step="1"
                     min="0"
                     max="1000"
+                    value="0"
+                    aria-label="Audio seek position"
                 />
             </span>
 
-            <span id="controlsConainer">
-                <span id="syncButton" class="audioButton noselect">Sync Line</span>
-                <span id="mainControls">
-                    <span id="audioControlButtonPara">
-                        <span id="backwardButton" class="audioButton noselect"
-                            >-10s</span
-                        >
-                        <span id="playButton" class="audioButton noselect">Play</span>
-                        <span id="forwardButton" class="audioButton noselect">+10s</span>
-                    </span>
-                    <span id="audioControlsP">
-                        <span id="hintsButton" class="audioButton noselect">HELP</span>
+            <div id="controlsContainer">
+                <div id="syncButtonGroup" class="syncButtonGroup">
+                    <button type="button" id="syncButton" class="audioButton noselect">
+                        Sync Line
+                    </button>
+                    <button
+                        type="button"
+                        id="autoSyncButton"
+                        class="audioButton autoSyncButton noselect"
+                        title="Auto Generate (Beta) via in-browser Whisper WASM (Shortcut: A)"
+                        aria-label="Auto Generate (Beta)"
+                    >
+                        <span class="autoSyncBtnMain">Auto Generate</span>
+                        <span class="betaTag">BETA</span>
+                    </button>
+                </div>
+                <div id="mainControls">
+                    <div id="audioControlButtonPara">
+                        <button type="button" id="backwardButton" class="audioButton noselect">
+                            -10s
+                        </button>
+                        <button type="button" id="playButton" class="audioButton noselect">
+                            Play
+                        </button>
+                        <button type="button" id="forwardButton" class="audioButton noselect">
+                            +10s
+                        </button>
+                    </div>
+                    <div id="audioControlsP">
+                        <button type="button" id="hintsButton" class="audioButton noselect">
+                            HELP
+                        </button>
                         <span id="timeDisplay" class="noselect">0:00</span>
                         <input
                             type="range"
                             class="audioButton"
                             id="volumeSlider"
                             step="1"
-                            class=""
                             min="0"
                             max="50"
+                            value="40"
+                            aria-label="Volume"
                         />
-                    </span>
-                </span>
-                <span id="GenerateFileButton" class="audioButton noselect"
-                    >Generate File
-                </span>
-            </span>
+                    </div>
+                </div>
+                <div id="exportButtonGroup" class="exportButtonGroup">
+                    <button type="button" id="GenerateFileButton" class="audioButton noselect">
+                        Generate File
+                    </button>
+                    <button
+                        type="button"
+                        id="moreExportButton"
+                        class="audioButton moreExportButton noselect"
+                        title="More export formats, preview, shift &amp; tools"
+                        aria-label="More export formats and tools"
+                    >
+                        More ▾
+                    </button>
+                </div>
+            </div>
         </div>
 
-        <div id="WarningBox"></div>
+        <div id="WarningBox" role="status" aria-live="polite"></div>
 
-        <script src="javascript.js"></script>
-        <!-- Metadata fetching library -->
-        <script src="jsmediatags.js"></script>
+        <!-- Modal Dialog -->
+        <div id="modalBackdrop" class="modalBackdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modalBox">
+                <div class="modalHeader">
+                    <h3 id="modalTitle"></h3>
+                    <button type="button" id="modalCloseButton" class="modalCloseBtn" aria-label="Close">
+                        &times;
+                    </button>
+                </div>
+                <div id="modalBody" class="modalBody"></div>
+            </div>
+        </div>
+
+        <!-- Live Karaoke Preview Overlay -->
+        <div id="karaokeOverlay" class="karaokeOverlay hidden" role="dialog" aria-modal="true" aria-label="Live Karaoke Preview">
+            <div class="karaokeHeader">
+                <div id="karaokeTrackTitle" class="karaokeTrackTitle">Live Karaoke Preview</div>
+                <div class="karaokeHeaderBtns">
+                    <button type="button" id="karaokeFlagBtn" class="miniActionBtn" title="Flag current line for touch-up (F)">
+                        Flag Line (F)
+                    </button>
+                    <button type="button" id="karaokeCloseBtn" class="miniActionBtn">
+                        Close (Esc)
+                    </button>
+                </div>
+            </div>
+            <div class="karaokeStage">
+                <div id="karaokePrevLine" class="karaokeLine karaokeLineDim"></div>
+                <div id="karaokeCurrentLine" class="karaokeLine karaokeLineActive"></div>
+                <div id="karaokeNextLine" class="karaokeLine karaokeLineDim"></div>
+            </div>
+            <div class="karaokeControls">
+                <input
+                    type="range"
+                    id="karaokeSeekBar"
+                    class="karaokeSeekBar"
+                    min="0"
+                    max="1000"
+                    step="1"
+                    value="0"
+                    aria-label="Karaoke seek position"
+                />
+                <div class="karaokeControlBtns">
+                    <button type="button" id="karaokeBackBtn" class="audioButton karaokeCtrlBtn">-5s</button>
+                    <button type="button" id="karaokePlayBtn" class="audioButton karaokeCtrlBtn" aria-pressed="false">Play</button>
+                    <button type="button" id="karaokeFwdBtn" class="audioButton karaokeCtrlBtn">+5s</button>
+                    <span id="karaokeTimeDisplay" class="karaokeTimeDisplay">0:00 / 0:00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Core -->
+        <script src="js/core/eventBus.js" defer></script>
+        <script src="js/core/debug.js" defer></script>
+        <script src="js/core/commands.js" defer></script>
+        <!-- Domain -->
+        <script src="js/domain/lrc.js" defer></script>
+        <script src="js/domain/syncStrategies.js" defer></script>
+        <script src="js/domain/vocalIsolator.js" defer></script>
+        <script src="js/domain/aligner.js" defer></script>
+        <script src="js/domain/formats.js" defer></script>
+        <script src="js/core/store.js" defer></script>
+        <!-- Services -->
+        <script src="js/services/tagReader.js" defer></script>
+        <script src="js/services/audio.js" defer></script>
+        <script src="js/services/download.js" defer></script>
+        <script src="js/services/waveform.js" defer></script>
+        <script src="js/services/draftStorage.js" defer></script>
+        <script src="js/services/autoSync.js" defer></script>
+        <!-- Controllers & Commands -->
+        <script src="js/controllers/workflowController.js" defer></script>
+        <script src="js/commands/defaultCommands.js" defer></script>
+        <!-- UI Views -->
+        <script src="js/ui/notifications.js" defer></script>
+        <script src="js/ui/modal.js" defer></script>
+        <script src="js/ui/navView.js" defer></script>
+        <script src="js/ui/lyricsView.js" defer></script>
+        <script src="js/ui/uploadView.js" defer></script>
+        <script src="js/ui/songInfoView.js" defer></script>
+        <script src="js/ui/optionsView.js" defer></script>
+        <script src="js/ui/syncTableView.js" defer></script>
+        <script src="js/ui/waveformView.js" defer></script>
+        <script src="js/ui/playerBarView.js" defer></script>
+        <script src="js/ui/moreMenuView.js" defer></script>
+        <script src="js/ui/autoSyncView.js" defer></script>
+        <script src="js/ui/karaokeView.js" defer></script>
+        <!-- Composition Root -->
+        <script src="js/app.js" defer></script>
     </body>
 </html>
