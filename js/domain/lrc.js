@@ -275,7 +275,7 @@
         return { meta: meta, lines: untimedLines };
     }
 
-    const APP_VERSION = '6.0.0';
+    const APP_VERSION = '6.1.0';
 
     function sanitizeSingleLine(str) {
         return String(str || '').replace(/[\r\n]+/g, ' ').trim();
@@ -671,9 +671,9 @@
     function parseMetadataFromFilename(filename) {
         if (!filename) return { artist: '', title: '' };
         let base = filename.replace(/\.[^.]+$/, '').trim();
-        base = base.replace(/^\d{1,3}\s*[.)\-–—]\s*/, '').trim();
+        base = base.replace(/^\d{1,3}\s*[.)\-\u2013\u2014]\s*/, '').trim();
 
-        const parts = base.split(/\s+[-–—]\s+/);
+        const parts = base.split(/\s+[-\u2013\u2014]\s+/);
         if (parts.length >= 2) {
             return {
                 artist: parts[0].trim(),

@@ -17,17 +17,49 @@
         const onAutoSyncComplete = typeof deps.onAutoSyncComplete === 'function' ? deps.onAutoSyncComplete : null;
         const initialPrefs = deps.initialPrefs || {};
 
-        let selectedModelId =
-            initialPrefs.whisperModel && autoSync.MODELS.some(function (m) { return m.id === initialPrefs.whisperModel; })
-                ? initialPrefs.whisperModel
-                : autoSync.MODELS[0].id;
+        const TIERS =
+            autoSync.TIERS ||
+            (Lyricsync.Services && Lyricsync.Services.AutoSync && Lyricsync.Services.AutoSync.TIERS) || [
+                { id: 'fast', label: 'Fast', size: '~39 MB', enModelId: 'onnx-community/whisper-tiny.en_timestamped', multiModelId: 'onnx-community/whisper-tiny_timestamped' },
+                { id: 'balanced', label: 'Balanced', size: '~73 MB', enModelId: 'onnx-community/whisper-base.en_timestamped', multiModelId: 'onnx-community/whisper-base_timestamped' },
+                { id: 'accurate', label: 'Accurate', size: '~150 MB', enModelId: 'onnx-community/whisper-small.en_timestamped', multiModelId: 'onnx-community/whisper-small_timestamped' },
+            ];
+
+        function resolveModelId(tierId, multi) {
+            if (typeof autoSync.resolveModelId === 'function') {
+                return autoSync.resolveModelId(tierId, multi);
+            }
+            const t = TIERS.find(function (item) { return item.id === tierId; }) || TIERS[1];
+            return multi ? t.multiModelId : t.enModelId;
+        }
+
+        function parseInitialModel() {
+            if (typeof initialPrefs.whisperTier === 'string' && TIERS.some(function (t) { return t.id === initialPrefs.whisperTier; })) {
+                return {
+                    tierId: initialPrefs.whisperTier,
+                    multilingual: Boolean(initialPrefs.multilingual),
+                };
+            }
+            if (initialPrefs.whisperModel && typeof autoSync.parseModelSpec === 'function') {
+                return autoSync.parseModelSpec(initialPrefs.whisperModel);
+            }
+            return { tierId: 'balanced', multilingual: false };
+        }
+
+        const initialSpec = parseInitialModel();
+        let selectedTierId = initialSpec.tierId;
+        let selectedMultilingual = initialSpec.multilingual;
         let selectedLanguage = 'auto';
         let selectedIsolateVocals =
-            typeof initialPrefs.isolateVocals === 'boolean' ? initialPrefs.isolateVocals : true;
+            typeof initialPrefs.isolateVocals === 'boolean' ? initialPrefs.isolateVocals : false;
         let selectedFlagEstimated =
             typeof initialPrefs.flagEstimated === 'boolean' ? initialPrefs.flagEstimated : true;
         let unsubModalStore = null;
         let elapsedTimer = null;
+
+        function getSelectedModelId() {
+            return resolveModelId(selectedTierId, selectedMultilingual);
+        }
 
         function clearElapsedTimer() {
             if (elapsedTimer) {
@@ -39,7 +71,9 @@
         function emitPrefs() {
             if (onPrefsChange) {
                 onPrefsChange({
-                    whisperModel: selectedModelId,
+                    whisperTier: selectedTierId,
+                    multilingual: selectedMultilingual,
+                    whisperModel: getSelectedModelId(),
                     isolateVocals: selectedIsolateVocals,
                     flagEstimated: selectedFlagEstimated,
                 });
@@ -107,7 +141,7 @@
                 note.appendChild(noteBadge);
                 note.appendChild(
                     document.createTextNode(
-                        ' Runs 100% locally in your browser via WebAssembly (no audio leaves your device). Isolates singing vocals from instruments, then aligns your lyrics using a quantized Whisper model (cached offline after first download). Running overwrites existing timestamps (Ctrl+Z undoes).'
+                        ' Runs 100% locally in your browser via WebAssembly (no audio leaves your device). Aligns your lyrics using a quantized Whisper model (cached offline after first download). Running overwrites existing timestamps (Ctrl+Z undoes).'
                     )
                 );
                 body.appendChild(note);
@@ -136,34 +170,87 @@
                     body.appendChild(overwriteNote);
                 }
 
-                // Model selector
+                // Quality Tier Selector (Fast / Balanced / Accurate) with model sizes underneath
                 const modelGroup = document.createElement('div');
                 modelGroup.className = 'autoSyncField';
                 const modelLabelRow = document.createElement('div');
                 modelLabelRow.className = 'autoSyncLabelRow';
-                const modelLabel = document.createElement('label');
-                modelLabel.setAttribute('for', 'autoSyncModelSelect');
-                modelLabel.textContent = 'Whisper Model:';
+                const modelLabel = document.createElement('span');
+                modelLabel.className = 'autoSyncFieldLabel';
+                modelLabel.id = 'autoSyncTierLabel';
+                modelLabel.textContent = 'Accuracy Engine:';
                 const cachedBadge = document.createElement('span');
                 cachedBadge.className = 'cachedOfflineBadge hidden';
                 modelLabelRow.appendChild(modelLabel);
                 modelLabelRow.appendChild(cachedBadge);
-                const modelSelect = document.createElement('select');
-                modelSelect.id = 'autoSyncModelSelect';
-                modelSelect.className = 'autoSyncSelect';
 
-                autoSync.MODELS.forEach(function (m) {
-                    const opt = document.createElement('option');
-                    opt.value = m.id;
-                    opt.textContent = m.label;
-                    if (m.id === selectedModelId) opt.selected = true;
-                    modelSelect.appendChild(opt);
+                const tierGroup = document.createElement('div');
+                tierGroup.id = 'autoSyncTierGroup';
+                tierGroup.className = 'autoSyncTierGroup';
+                tierGroup.setAttribute('role', 'group');
+                tierGroup.setAttribute('aria-labelledby', 'autoSyncTierLabel');
+
+                const tierButtons = [];
+                TIERS.forEach(function (tier) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'autoSyncTierBtn';
+                    btn.id = 'autoSyncTier_' + tier.id;
+                    btn.dataset.tier = tier.id;
+                    btn.setAttribute('aria-pressed', tier.id === selectedTierId ? 'true' : 'false');
+                    if (tier.id === selectedTierId) btn.classList.add('is-selected');
+
+                    const nameEl = document.createElement('span');
+                    nameEl.className = 'autoSyncTierName';
+                    nameEl.textContent = tier.label;
+                    const sizeEl = document.createElement('span');
+                    sizeEl.className = 'autoSyncTierSize';
+                    sizeEl.textContent = tier.size;
+
+                    btn.appendChild(nameEl);
+                    btn.appendChild(sizeEl);
+                    btn.addEventListener('click', function () {
+                        selectedTierId = tier.id;
+                        syncTierUI();
+                        checkModelCached(getSelectedModelId(), cachedBadge);
+                        emitPrefs();
+                    });
+                    tierButtons.push(btn);
+                    tierGroup.appendChild(btn);
                 });
+
+                function syncTierUI() {
+                    tierButtons.forEach(function (b) {
+                        const active = b.dataset.tier === selectedTierId;
+                        b.classList.toggle('is-selected', active);
+                        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                    });
+                }
+
                 modelGroup.appendChild(modelLabelRow);
-                modelGroup.appendChild(modelSelect);
+                modelGroup.appendChild(tierGroup);
                 body.appendChild(modelGroup);
 
-                // Language selector (visible for multilingual model)
+                // Multilanguage toggle with English accuracy warning
+                const multiWrap = document.createElement('label');
+                multiWrap.className = 'optionToggle autoSyncCheck';
+                const multiCb = document.createElement('input');
+                multiCb.type = 'checkbox';
+                multiCb.id = 'autoSyncMultilingualToggle';
+                multiCb.checked = selectedMultilingual;
+                const multiTextWrap = document.createElement('span');
+                const multiTitle = document.createElement('span');
+                multiTitle.textContent = 'Multilanguage support (99 languages)';
+                const multiWarn = document.createElement('small');
+                multiWarn.className = 'autoSyncInlineWarn';
+                multiWarn.textContent = 'Decreases accuracy for English songs';
+                multiTextWrap.appendChild(multiTitle);
+                multiTextWrap.appendChild(multiWarn);
+                multiWrap.appendChild(multiCb);
+                multiWrap.appendChild(multiTextWrap);
+                body.appendChild(multiWrap);
+
+                // Language selector (visible when Multilanguage toggle is enabled)
                 const langGroup = document.createElement('div');
                 langGroup.className = 'autoSyncField';
                 const langLabel = document.createElement('label');
@@ -185,22 +272,21 @@
                 body.appendChild(langGroup);
 
                 function syncLangVisibility() {
-                    const modelObj = autoSync.MODELS.find(function (m) { return m.id === modelSelect.value; });
-                    langGroup.classList.toggle('hidden', !modelObj || !modelObj.multilingual);
+                    langGroup.classList.toggle('hidden', !selectedMultilingual);
                 }
                 syncLangVisibility();
-                checkModelCached(modelSelect.value, cachedBadge);
-                modelSelect.addEventListener('change', function () {
-                    selectedModelId = modelSelect.value;
+                checkModelCached(getSelectedModelId(), cachedBadge);
+                multiCb.addEventListener('change', function () {
+                    selectedMultilingual = multiCb.checked;
                     syncLangVisibility();
-                    checkModelCached(selectedModelId, cachedBadge);
+                    checkModelCached(getSelectedModelId(), cachedBadge);
                     emitPrefs();
                 });
                 langSelect.addEventListener('change', function () {
                     selectedLanguage = langSelect.value;
                 });
 
-                // Checkboxes
+                // Isolate vocals toggle (OFF by default, with clear caution)
                 const isolateWrap = document.createElement('label');
                 isolateWrap.className = 'optionToggle autoSyncCheck';
                 const isolateCb = document.createElement('input');
@@ -211,10 +297,16 @@
                     selectedIsolateVocals = isolateCb.checked;
                     emitPrefs();
                 });
-                const isolateSpan = document.createElement('span');
-                isolateSpan.textContent = 'Isolate vocals from music (recommended for songs with instruments)';
+                const isolateTextWrap = document.createElement('span');
+                const isolateTitle = document.createElement('span');
+                isolateTitle.textContent = 'Isolate vocals from music';
+                const isolateWarn = document.createElement('small');
+                isolateWarn.className = 'autoSyncInlineWarn';
+                isolateWarn.textContent = 'May improve accuracy for some songs, not recommended';
+                isolateTextWrap.appendChild(isolateTitle);
+                isolateTextWrap.appendChild(isolateWarn);
                 isolateWrap.appendChild(isolateCb);
-                isolateWrap.appendChild(isolateSpan);
+                isolateWrap.appendChild(isolateTextWrap);
                 body.appendChild(isolateWrap);
 
                 const flagWrap = document.createElement('label');
@@ -337,7 +429,8 @@
 
                 function setRunningUI(running) {
                     startBtn.disabled = running;
-                    modelSelect.disabled = running;
+                    tierButtons.forEach(function (b) { b.disabled = running; });
+                    multiCb.disabled = running;
                     langSelect.disabled = running;
                     isolateCb.disabled = running;
                     flagCb.disabled = running;
@@ -383,8 +476,8 @@
                             file: currentState.audioFile,
                             lines: freshLines,
                             duration: audio.getDuration(),
-                            modelId: modelSelect.value,
-                            language: langSelect.value,
+                            modelId: getSelectedModelId(),
+                            language: selectedMultilingual ? langSelect.value : 'english',
                             dualLanguage: dualCb.checked,
                             includeWords: wordCb.checked,
                             isolateVocals: isolateCb.checked,

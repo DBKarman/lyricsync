@@ -156,12 +156,21 @@ def main():
         if color not in css.lower():
             errors.append(f"style.css missing required palette color {color}")
 
-    # 5. UI Hygiene: Zero em-dashes in UI text & strictly NO embed-lyrics feature
-    html_no_comments = re.sub(r"<!--[\s\S]*?-->", "", html)
-    if "\u2014" in html_no_comments:
-        errors.append("UI em-dash ('—') found in index.html (use '-' instead)")
-    if "\u2014" in manifest_raw:
-        errors.append("UI em-dash ('—') found in manifest.json (use '-' instead)")
+    # 5. Repo-Wide Hygiene: Strictly ZERO literal em-dashes anywhere & NO embed-lyrics feature
+    text_exts = (".js", ".html", ".css", ".md", ".json", ".ps1", ".py", ".yml", ".yaml")
+    for root, dirs, files in os.walk(REPO_ROOT):
+        dirs[:] = [d for d in dirs if d not in (".git", "test-results", "__pycache__")]
+        for fn in files:
+            if not fn.lower().endswith(text_exts):
+                continue
+            full_p = os.path.join(root, fn)
+            rel_p = os.path.relpath(full_p, REPO_ROOT).replace("\\", "/")
+            try:
+                with open(full_p, "r", encoding="utf-8") as tf:
+                    if "\u2014" in tf.read():
+                        errors.append(f"Literal em-dash (U+2014) found in {rel_p} (use '-' instead)")
+            except Exception:
+                pass
 
     more_menu_code = strip_js_comments(read_text("js/ui/moreMenuView.js"))
     if re.search(r"""['"][^'"]*embed[^'"]*['"]""", more_menu_code, re.IGNORECASE):
@@ -188,8 +197,6 @@ def main():
         for cdn_url in re.findall(r"https://cdn\.jsdelivr\.net/[^\s'\"]+", src):
             if not re.search(r"@\d+\.\d+\.\d+", cdn_url):
                 errors.append(f"Unpinned CDN URL in {rel}: {cdn_url}")
-        if rel.startswith(ui_prefixes) and "\u2014" in code:
-            errors.append(f"UI em-dash ('—') found in {rel} (use '-' instead)")
 
     # 7. Release, Changelog, License & PWA Icon Integrity
     if exists("Licence"):

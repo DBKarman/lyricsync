@@ -36,7 +36,10 @@
 
     async function terminateWorker(worker) {
         if (typeof global.__cdpFlushWorkerCoverage === 'function') {
-            // Allow the worker's trailing microtask/finally block to settle before CDP snapshots coverage
+            // Flush now AND retain the idle worker until test-page teardown so CDP's final
+            // collect_all_coverage() is 100% guaranteed to capture every worker script range.
+            global.__cdpRetainedWorkers = global.__cdpRetainedWorkers || [];
+            global.__cdpRetainedWorkers.push(worker);
             await new Promise(function (resolve) { setTimeout(resolve, 25); });
             await new Promise(function (resolve) {
                 const token = String(Date.now()) + '-' + String(Math.random());
@@ -49,6 +52,7 @@
                 setTimeout(done, 1500);
                 global.__cdpFlushWorkerCoverage(token);
             });
+            return;
         }
         worker.terminate();
     }

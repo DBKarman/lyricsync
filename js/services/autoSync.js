@@ -6,6 +6,44 @@
 
     const TARGET_SAMPLE_RATE = 16000;
 
+    const TIERS = [
+        {
+            id: 'fast',
+            label: 'Fast',
+            size: '~39 MB',
+            enModelId: 'onnx-community/whisper-tiny.en_timestamped',
+            multiModelId: 'onnx-community/whisper-tiny_timestamped',
+        },
+        {
+            id: 'balanced',
+            label: 'Balanced',
+            size: '~73 MB',
+            enModelId: 'onnx-community/whisper-base.en_timestamped',
+            multiModelId: 'onnx-community/whisper-base_timestamped',
+        },
+        {
+            id: 'accurate',
+            label: 'Accurate',
+            size: '~150 MB',
+            enModelId: 'onnx-community/whisper-small.en_timestamped',
+            multiModelId: 'onnx-community/whisper-small_timestamped',
+        },
+    ];
+
+    function resolveModelId(tierId, multilingual) {
+        const tier = TIERS.find(function (t) { return t.id === tierId; }) || TIERS[1];
+        return multilingual ? tier.multiModelId : tier.enModelId;
+    }
+
+    function parseModelSpec(modelId) {
+        const id = String(modelId || '');
+        for (let i = 0; i < TIERS.length; i++) {
+            if (TIERS[i].enModelId === id) return { tierId: TIERS[i].id, multilingual: false };
+            if (TIERS[i].multiModelId === id) return { tierId: TIERS[i].id, multilingual: true };
+        }
+        return { tierId: 'balanced', multilingual: false };
+    }
+
     const MODELS = [
         {
             id: 'onnx-community/whisper-base.en_timestamped',
@@ -261,7 +299,7 @@
             const language = params.language || 'auto';
             const dualLanguage = Boolean(params.dualLanguage);
             const includeWords = Boolean(params.includeWords);
-            const isolateVocals = params.isolateVocals !== false;
+            const isolateVocals = Boolean(params.isolateVocals);
             const enableGapRecovery = params.enableGapRecovery !== false;
             const onProgress = typeof params.onProgress === 'function' ? params.onProgress : function () {};
 
@@ -287,15 +325,19 @@
             }
 
             const canIsolate = isolateVocals && vocalIsolator && typeof vocalIsolator.isolateVocals === 'function';
+            const canAnalyzeVad =
+                !canIsolate && vocalIsolator && typeof vocalIsolator.analyzeVocalActivity === 'function';
 
             return decodeAudio(file)
                 .then(function (decoded) {
                     throwIfCancelled();
-                    if (!canIsolate) return decoded;
+                    if (!canIsolate && !canAnalyzeVad) return decoded;
                     onProgress({
                         phase: 'isolating',
                         percent: 8,
-                        message: 'Isolating vocals & suppressing drums…',
+                        message: canIsolate
+                            ? 'Isolating vocals & suppressing drums…'
+                            : 'Analyzing vocal activity & onsets…',
                     });
                     return new Promise(function (resolve) {
                         setTimeout(function () {
@@ -308,17 +350,24 @@
 
                     const duration = decoded.duration || params.duration || 0;
                     const rawMono = decoded.pcm;
+                    const rawLeft = decoded.left || rawMono;
+                    const rawRight = decoded.right || null;
                     let pcm = rawMono;
                     let firstVocalSec = 0;
                     let vocalEnvelope = null;
                     let vocalActivity = null;
 
                     if (canIsolate) {
-                        const left = decoded.left || rawMono;
-                        const right = decoded.right || null;
-                        const iso = vocalIsolator.isolateVocals(left, right, TARGET_SAMPLE_RATE);
+                        const iso = vocalIsolator.isolateVocals(rawLeft, rawRight, TARGET_SAMPLE_RATE);
                         pcm = iso.pcm;
                         vocalActivity = iso.vocalActivity || null;
+                    } else {
+                        if (vocalIsolator && typeof vocalIsolator.prepareRawAudioForWhisper === 'function' && rawMono) {
+                            pcm = vocalIsolator.prepareRawAudioForWhisper(rawMono, TARGET_SAMPLE_RATE);
+                        }
+                        if (canAnalyzeVad && rawLeft) {
+                            vocalActivity = vocalIsolator.analyzeVocalActivity(rawLeft, rawRight, TARGET_SAMPLE_RATE);
+                        }
                     }
                     if (vocalIsolator && typeof vocalIsolator.computeVocalEnvelope === 'function') {
                         vocalEnvelope = vocalIsolator.computeVocalEnvelope(pcm, TARGET_SAMPLE_RATE, 50);
@@ -406,12 +455,20 @@
                                 });
 
                                 let gapPcm = rawMono.slice(sSample, eSample);
-                                // Apply mono vocal EQ + gentle HPSS (no Mid/Side cancellation) so wide choruses come through
+                                // Complementary Pass 2 strategy:
+                                // - If Pass 1 used raw audio, apply vocal isolation (Mid/Side + HPSS) to rescue buried vocals
+                                // - If Pass 1 used vocal isolation, use mono-EQ without center mask to rescue wide choruses
                                 if (vocalIsolator && typeof vocalIsolator.isolateVocals === 'function') {
-                                    gapPcm = vocalIsolator.isolateVocals(gapPcm, null, TARGET_SAMPLE_RATE, {
-                                        disableCenterMask: true,
-                                        hpssStrength: 0.9,
-                                    }).pcm;
+                                    if (canIsolate) {
+                                        gapPcm = vocalIsolator.isolateVocals(gapPcm, null, TARGET_SAMPLE_RATE, {
+                                            disableCenterMask: true,
+                                            hpssStrength: 0.9,
+                                        }).pcm;
+                                    } else {
+                                        const gLeft = rawLeft ? rawLeft.slice(sSample, eSample) : gapPcm;
+                                        const gRight = rawRight ? rawRight.slice(sSample, eSample) : null;
+                                        gapPcm = vocalIsolator.isolateVocals(gLeft, gRight, TARGET_SAMPLE_RATE).pcm;
+                                    }
                                 }
 
                                 const gapMsgId = ++nextWorkerMsgId;
@@ -488,8 +545,11 @@
         }
 
         return {
+            TIERS: TIERS,
             MODELS: MODELS,
             LANGUAGES: LANGUAGES,
+            resolveModelId: resolveModelId,
+            parseModelSpec: parseModelSpec,
             run: run,
             cancel: cancel,
             isBusy: function () {
@@ -500,8 +560,11 @@
     }
 
     Lyricsync.Services.AutoSync = {
+        TIERS: TIERS,
         MODELS: MODELS,
         LANGUAGES: LANGUAGES,
+        resolveModelId: resolveModelId,
+        parseModelSpec: parseModelSpec,
         decodeAudioForWhisper: decodeAudioForWhisper,
         decodeToMono16k: decodeToMono16k,
         spliceRecoveredChunks: spliceRecoveredChunks,

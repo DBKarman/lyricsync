@@ -1045,7 +1045,7 @@
         const avgLineDur =
             lineDurCount > 0 ? Math.max(1.8, Math.min(6.0, lineDurSum / lineDurCount)) : 3.2;
 
-        // Pass 1b: Temporal Outlier Pruning — demote isolated weak 1-word matches that jump implausibly
+        // Pass 1b: Temporal Outlier Pruning - demote isolated weak 1-word matches that jump implausibly
         const strongPositions = [];
         for (let a = 0; a < activeLineIndices.length; a++) {
             const anc = lineAnchors.get(activeLineIndices[a]);

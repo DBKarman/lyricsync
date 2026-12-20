@@ -4,7 +4,7 @@
 > **Live App**: <https://dbkarman.github.io/lyricsync/>  
 > **License**: MIT (Copyright © 2022 DBKarman)
 
-Lyricsync is a **100% browser-local, zero-dependency, offline-capable `.lrc` synchronized lyrics creator and editor**. Every feature — audio playback, binary tag reading, waveform visualization, multi-format import/export, live karaoke preview, and optional WebAssembly Whisper AI Auto-Sync — runs directly on the user's device with **no build step, no backend server, no cookies, and no audio uploads**.
+Lyricsync is a **100% browser-local, zero-dependency, offline-capable `.lrc` synchronized lyrics creator and editor**. Every feature - audio playback, binary tag reading, waveform visualization, multi-format import/export, live karaoke preview, and optional WebAssembly Whisper AI Auto-Sync - runs directly on the user's device with **no build step, no backend server, no cookies, and no audio uploads**.
 
 ---
 
@@ -13,11 +13,11 @@ Lyricsync is a **100% browser-local, zero-dependency, offline-capable `.lrc` syn
 1. [Design Principles & Boundaries](#1-design-principles--boundaries)
 2. [Quick Start & Deployment](#2-quick-start--deployment)
 3. [User Guide](#3-user-guide)
-   - [Step 1 — Enter Lyrics](#step-1--enter-lyrics)
-   - [Step 2 — Upload File](#step-2--upload-file)
-   - [Step 3 — Song Info](#step-3--song-info)
-   - [Step 4 — Synchronise Lines](#step-4--synchronise-lines)
-   - [Step 5 — Options & Sync Modes](#step-5--options--sync-modes)
+   - [Step 1 - Enter Lyrics](#step-1--enter-lyrics)
+   - [Step 2 - Upload File](#step-2--upload-file)
+   - [Step 3 - Song Info](#step-3--song-info)
+   - [Step 4 - Synchronise Lines](#step-4--synchronise-lines)
+   - [Step 5 - Options & Sync Modes](#step-5--options--sync-modes)
    - [In-Browser AI Auto-Sync (Whisper WASM)](#in-browser-ai-auto-sync-whisper-wasm)
    - [Keyboard Shortcuts & Controls](#keyboard-shortcuts--controls)
 4. [Supported Formats & Binary Tag Specification](#4-supported-formats--binary-tag-specification)
@@ -60,7 +60,7 @@ When served over HTTPS (GitHub Pages) or `localhost`, `js/app.js` registers `sw.
 
 ## 3. User Guide
 
-### Step 1 — Enter Lyrics
+### Step 1 - Enter Lyrics
 - Paste or type plain lyrics into the main text area (`#lyricsTextArea`).
 - **Auto-Import Existing Timed Files**:
   - Click **Import `.lrc` / `.srt`**, drag-and-drop a file onto the text area, or **paste `.lrc` / `.srt` / `.vtt` content directly**.
@@ -70,33 +70,33 @@ When served over HTTPS (GitHub Pages) or `localhost`, `js/app.js` registers `sw.
   - **Strip `[Sections]`**: removes headers such as `[Verse 1]`, `[Chorus]`, and `[Bridge]`.
 - **Non-Destructive Editing (LCS Reconciliation)**: Returning to Screen 1 to fix a typo or insert a new line reconciles against your existing synced rows via Longest Common Subsequence (LCS), keeping timestamps, end times, and word timings intact on all unchanged lines.
 
-### Step 2 — Upload File
+### Step 2 - Upload File
 - Click the file picker (`#fileSelector`) or **drag-and-drop** any browser-playable audio file (MP3, WAV, FLAC, OGG, Opus, M4A, AAC, WebM).
 - **Automatic Metadata Extraction**: Lyricsync's built-in binary `TagReader` reads tags locally without uploading anything, falling back to `Artist - Title` filename parsing when binary tags are absent.
 - **Embedded Lyrics Detection**: If the audio file contains embedded ID3v2 `USLT` (unsynced) or `SYLT` (synced) lyrics or Vorbis/MP4 lyrics tags, a one-click **Load Into Lyrics** prompt appears.
 - **Waveform Decoding**: Audio is decoded asynchronously via Web Audio API into a clickable peak strip shown above the seek bar on Screen 4 (files >120 MB skip waveform decoding automatically to protect mobile memory).
 - **Mid-Session Track Switching**: Uploading a new audio file later updates duration and waveform while preserving your already-synced timestamps.
 
-### Step 3 — Song Info
+### Step 3 - Song Info
 - Review or edit **Song Name** (required for timed exports), **Artist Name** (required for timed exports), and **Album Name** (optional).
 - **Adjust Time Offset**: Subtracts your reaction delay (`0.000s` to `0.500s`, default `-0.150s`) when stamping lines during live playback.
 - Press `Enter` in the form to jump straight to **Synchronise Lines**, or click **Sync modes & advanced options…** to open Screen 5.
 
-### Step 4 — Synchronise Lines
+### Step 4 - Synchronise Lines
 - **Standard Syncing**: Press `Space` to play, then press `P`, `Shift`, or click **Sync Line** as each line begins.
 - **Direct Timestamp Interaction**:
   - **Single-click** any synced timestamp to seek audio directly to that moment.
   - **Double-click** any timestamp cell to type an exact `mm:ss.xx` value (`Enter` saves, `Esc` cancels, empty clears).
 - **Inline Text Editing**: **Double-click** any lyric cell or press `Enter` on the selected row (`Enter` saves, `Esc` cancels). Changes sync back to Screen 1 automatically.
 - **Row Management**: Use `+` / `×` row buttons to insert a line below (opening inline edit immediately) or delete a row (guarded so at least 1 line always remains).
-- **Spotify Mix / Rekordbox 3-Band Waveform**: Click or drag anywhere along the continuous unipolar (bottom-aligned) filled polygon waveform above the seek bar against `#121212`. Three independent jagged amplitude envelopes render with flat solid overlap fills — **Cobalt Blue (`#1D44B8`)** for top Lows (`< 250 Hz`), **Warm Amber-Orange (`#CE7E2C`)** for top Mids (`250 Hz–3 kHz`), **Crisp Ice-White (`#E8F4FA`)** for sharp High spikes (`> 3 kHz`), **Dark Burnt Brown (`#784118`)** for Lows+Mids overlap, and **Warm Cream (`#EFE4D1`)** for all 3 bands combined at the base — with hover timestamp preview and green synced line ticks.
+- **Spotify Mix / Rekordbox 3-Band Waveform**: Click or drag anywhere along the continuous unipolar (bottom-aligned) filled polygon waveform above the seek bar against `#121212`. Three independent jagged amplitude envelopes render with flat solid overlap fills - **Cobalt Blue (`#1D44B8`)** for top Lows (`< 250 Hz`), **Warm Amber-Orange (`#CE7E2C`)** for top Mids (`250 Hz–3 kHz`), **Crisp Ice-White (`#E8F4FA`)** for sharp High spikes (`> 3 kHz`), **Dark Burnt Brown (`#784118`)** for Lows+Mids overlap, and **Warm Cream (`#EFE4D1`)** for all 3 bands combined at the base - with hover timestamp preview and green synced line ticks.
 - **Instrumental Breaks**: Press `I` to insert an empty timestamped break line (`♪ instrumental break`) at the current playback time.
 - **Live Karaoke Preview (`V`)**: Opens a full-screen preview showing Previous / Active / Next lines (with word-level fill for Enhanced LRC and stacked display for Dual-Language). Press `F` while watching to flag (`⚑`) an off-beat line for quick touch-up.
 - **Generate File & `More ▾` Menu**:
   - **Generate File** validates required Song Info, checks for unsynced or out-of-order lines (jumping directly to the first issue), exports standard `.lrc` (or Enhanced `.lrc` when Word-by-Word timings exist), and marks the session saved.
   - **`More ▾`** opens **Preview & Copy `.lrc`** (or Enhanced `.lrc` in Word-by-Word mode), **Download Standard `.lrc`**, **Other Formats (`BETA`, neon yellow)** (**`.srt`**, **`.vtt`**, **`.txt`**), **Auto Generate (`BETA`, neon yellow)**, **Live Karaoke Preview**, **Instrumental Break**, **±0.1s Batch Shift**, **Sync Options**, **Playback Speed (`0.5x`–`1.5x`)**, and **Alpha Features (`ALPHA`)** at the bottom (**Word-by-Word Sync**, **Dual-Language Mode**, and **Enhanced `.lrc`**).
 
-### Step 5 — Options & Sync Modes
+### Step 5 - Options & Sync Modes
 All advanced sync modes are **OFF by default** so existing Lyricsync users keep the exact classic workflow. Word-by-Word and Dual-Language live in the dedicated **Alpha Features (`ALPHA`)** section at the bottom of the Options tab:
 
 | Option | Behavior |
@@ -106,21 +106,21 @@ All advanced sync modes are **OFF by default** so existing Lyricsync users keep 
 | **Show Audio Waveform** | Shows/hides the clickable waveform strip above the seek bar. |
 | **Crash-Safe Session Draft** | Debounces snapshots of lyrics, timestamps, metadata, and options into `sessionStorage` so accidental refreshes show a **Restore Draft / Dismiss** banner. |
 | **Batch Shift All Timestamps** | Shifts every synced line, `endTime`, and word timestamp by a custom `±seconds` value (or quick `-0.1s` / `+0.1s`), clamped to `[0, duration]` and fully Undoable. |
-| **Word-by-Word Syncing (Enhanced LRC) — `ALPHA`** | Splits the selected line into interactive word chips visibly displaying each word's timestamp. Live Karaoke Preview and Preview `.lrc` display word-by-word output while enabled. Turning this mode OFF automatically reverts every line's timestamp to its first word and clears per-word timings (undoable via `Ctrl+Z`). Mutually exclusive with Hold-to-Sync. |
-| **Dual-Language / Paired Lines Mode — `ALPHA`** | Treats consecutive even/odd lines (Original + Translation) as pairs. One tap stamps both lines with the same timestamp and advances by 2 rows; selecting an odd row allows individual touch-up. Subtitle exports (`.srt`/`.vtt`) automatically merge paired timestamps into two-line cues. |
+| **Word-by-Word Syncing (Enhanced LRC) - `ALPHA`** | Splits the selected line into interactive word chips visibly displaying each word's timestamp. Live Karaoke Preview and Preview `.lrc` display word-by-word output while enabled. Turning this mode OFF automatically reverts every line's timestamp to its first word and clears per-word timings (undoable via `Ctrl+Z`). Mutually exclusive with Hold-to-Sync. |
+| **Dual-Language / Paired Lines Mode - `ALPHA`** | Treats consecutive even/odd lines (Original + Translation) as pairs. One tap stamps both lines with the same timestamp and advances by 2 rows; selecting an odd row allows individual touch-up. Subtitle exports (`.srt`/`.vtt`) automatically merge paired timestamps into two-line cues. |
 
-### In-Browser Auto Generate (`BETA` — Whisper WASM + Vocal Isolation)
+### In-Browser Auto Generate (`BETA` - Whisper WASM + Vocal Isolation)
 Click the prominent **`Auto Generate` (BETA)** button right next to **Sync Line** on Screen 4 (or press **`A`** / open **`More ▾ → Auto Generate (BETA)`**). Each new Auto Generate run cleanly overwrites any previous Auto Generate or manual timestamps, word timings, and flags (with single-step `Ctrl+Z` Undo):
 1. Decodes and resamples the uploaded audio locally to **16 kHz stereo PCM** (preserving L/R channels) via `OfflineAudioContext`.
 2. Runs pure-JS single-pass **STFT 2D Harmonic-Percussive Source Separation (HPSS) + Mid/Side stereo center-channel vocal isolation & formant EQ** (`js/domain/vocalIsolator.js`, enabled by default and toggleable in the modal): attenuates `< 170 Hz` kick/sub-bass rumble, strips center-panned snare/clap/percussion transients via branchless 5-frame × 5-bin 2D median Wiener masking, suppresses wide stereo guitars/pads with a temporally + spectrally smoothed Mid/Side Wiener mask, gently boosts `900–4,400 Hz` vocal formants, and emits a synchronized `vocalActivity` (`vocalProb`, `flux`, `rms`) curve + sustained vocal onset time.
 3. Launches a dedicated module Web Worker (`js/workers/whisperWorker.js`) running **`@huggingface/transformers@3.5.1`** (`device: 'wasm'`, `dtype: 'q8'`, single-threaded for universal compatibility without COOP/COEP headers).
 4. Downloads a quantized Whisper Timestamped model once (cached locally in browser Cache Storage for future offline runs):
-   - **Whisper Base - English** (`onnx-community/whisper-base.en_timestamped`, ~73 MB) — default, balanced speed & accuracy.
-   - **Whisper Small - English** (`onnx-community/whisper-small.en_timestamped`, ~150 MB) — highest music accuracy.
-   - **Whisper Base - Multilingual** (`onnx-community/whisper-base_timestamped`, ~73 MB) — 99 languages with auto-detect or explicit language selection.
-   - **Whisper Small - Multilingual** (`onnx-community/whisper-small_timestamped`, ~150 MB) — 99 languages, highest music accuracy.
-   - **Whisper Tiny - English** (`onnx-community/whisper-tiny.en_timestamped`, ~39 MB) — fastest download & inference.
-   - **Whisper Tiny - Multilingual** (`onnx-community/whisper-tiny_timestamped`, ~39 MB) — 99 languages, fastest.
+   - **Whisper Base - English** (`onnx-community/whisper-base.en_timestamped`, ~73 MB) - default, balanced speed & accuracy.
+   - **Whisper Small - English** (`onnx-community/whisper-small.en_timestamped`, ~150 MB) - highest music accuracy.
+   - **Whisper Base - Multilingual** (`onnx-community/whisper-base_timestamped`, ~73 MB) - 99 languages with auto-detect or explicit language selection.
+   - **Whisper Small - Multilingual** (`onnx-community/whisper-small_timestamped`, ~150 MB) - 99 languages, highest music accuracy.
+   - **Whisper Tiny - English** (`onnx-community/whisper-tiny.en_timestamped`, ~39 MB) - fastest download & inference.
+   - **Whisper Tiny - Multilingual** (`onnx-community/whisper-tiny_timestamped`, ~39 MB) - 99 languages, fastest.
 5. Uses **Vocal-VAD region detection** (`detectVocalRegions`) to skip pure instrumental intros/drops/solos and slices vocal regions into **pause-aware ~18-second overlapping windows (~3.0-second overlap)** with `condition_on_previous_text: false`, **Overlap Midpoint Stitching** (replacing degraded trailing window-edge tokens with cleaner next-window interior tokens), RMS normalization, hallucination filtering, and word-to-segment fallback.
 6. Aligns recognized ASR tokens to your exact lyrics via **hierarchical IDF-weighted semi-global Needleman-Wunsch forced alignment** (`js/domain/aligner.js`), handling:
    - Sung English contractions (`gonna`/`going to`, `I'm`/`I am`, etc.), 4+ letter phonetic homophones, and **1-to-2 / 2-to-1 compound/split word DP transitions** (`"everybody"` ↔ `"every"+"body"`, `"in"+"to"` ↔ `"into"`)
@@ -186,7 +186,7 @@ Slices only the head (`<= 512 KB`) and tail (`128 B`, plus trailing `512 KB` for
 
 ### Layered Architecture
 
-Lyricsync follows a strict unidirectional layered architecture under the single global namespace `window.Lyricsync` (zero leaked globals — enforced by automated tests):
+Lyricsync follows a strict unidirectional layered architecture under the single global namespace `window.Lyricsync` (zero leaked globals - enforced by automated tests):
 
 ```mermaid
 flowchart TD
@@ -284,7 +284,7 @@ flowchart TD
 - **Fast Forced Alignment**: `Aligner.alignTokenSequences` pre-indexes unique normalized tokens into a dense `Float32Array` similarity lookup table with reusable Levenshtein scratch buffers and an exact length-difference lower-bound reject (400-word alignment completes in ~`2–5 ms`), falling back to linear greedy matching above 8M DP cells.
 
 ### Security, Privacy & Classic Theme Invariants
-- **XSS-Safe Rendering (Enforced by SAST Static Audit)**: All user lyrics, filenames, and binary audio tags are rendered exclusively via `textContent` / `.value` — never `innerHTML`. Layer 0 static audits (`static-audit.ps1` / `static-audit.py`) hard-fail if `innerHTML`, `outerHTML`, `document.write`, `eval`, or `new Function` appear in any production JS module.
+- **XSS-Safe Rendering (Enforced by SAST Static Audit)**: All user lyrics, filenames, and binary audio tags are rendered exclusively via `textContent` / `.value` - never `innerHTML`. Layer 0 static audits (`static-audit.ps1` / `static-audit.py`) hard-fail if `innerHTML`, `outerHTML`, `document.write`, `eval`, or `new Function` appear in any production JS module.
 - **Full Keyboard Accessibility**: Modals (`#modalBackdrop`) and Live Karaoke Preview (`#karaokeOverlay`) enforce `Tab` / `Shift+Tab` focus traps and restore focus to the triggering control on close; Word-by-Word chips render as accessible `<button>` elements.
 - **Strict Classic Theme Guard (Automated Hard Fail)**:
   - `#topBar`: `#000000` (`rgb(0, 0, 0)`)
@@ -349,17 +349,17 @@ Lyricsync ships with a **comprehensive v2.0 zero-dependency testing architecture
 
 | Layer | Location | What It Verifies |
 |---|---|---|
-| **Layer 0 — Static, SAST & Hygiene Audit** | `tests/checks/static-audit.ps1`, `static-audit.py` | Duplicate HTML IDs, `js/app.js` `byId()` ↔ `index.html` binding parity, broken/root-relative paths, `index.html` ↔ `sw.js` parity, worker relative ES imports, `'use strict'`, CSS balance, `manifest.json`/`icon.svg`, SAST sinks (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, inline `on*=`, `javascript:`, `document.write`, `eval`, `new Function` across `js/` + `sw.js`), zero UI em dashes, strictly no embed-lyrics UI, pinned CDN URLs, and classic palette guard (`#131417`, `#000000`, `#1f2839`, `#49fc7c`, `#2874ed`, `#22b9e3`, `#f5ff00`, `#ff6bd6`, `#121212`). |
-| **Layer 1 — Unit & Real Worker Suites** | `tests/unit/*.test.js` | Every JS module across Core, Domain, Services, Controllers, Commands, all 13 UI Views (with deterministic `FakeClock` timer tests), `whisperChunkHelpers.js`, and real Module Web Worker execution of `js/workers/whisperWorker.js` against the local `/__mock_cdn/transformers.js` mock CDN (97.8% real V8 coverage). |
-| **Layer 2 — Combinatorial Matrix & State Machine** | `tests/matrix/*.test.js` | Exhaustive cross-surface option interlinking (Options ↔ More ▾ ↔ Auto Generate ↔ Sync Studio ↔ Karaoke ↔ Import ↔ Undo/Redo), 7 valid sync modes × 5 export formats × re-import round-trips (35 cells), and 500-step seeded stateful Store state-machine fuzzing with snapshot isomorphism. |
-| **Layer 3 — Quantitative DSP & Audio Physics** | `tests/dsp/*.dsp.test.js` | FFT frequency response & stereo SNR dB gain for `VocalIsolator`, transient click rejection, and 250 Hz / 3 kHz Butterworth crossover separation & pink-noise cream base overlap for the Spotify Mix 3-band waveform. |
-| **Layer 4 — Musical Alignment Accuracy Corpus** | `tests/accuracy/aligner-corpus.test.js`, `live-whisper-bench.py` | 13 real-song alignment scenarios (3s/15s/45s intros, 20s bridges, 3× chorus, earliest-chorus anchoring, 40% Whisper WER, fast rap, CJK/Spanish/Arabic, Dual+Word) plus scheduled/`[test-wasm]` live Whisper WASM stereo music accuracy gate. |
-| **Layer 5 — Integration, Security & Resource Leaks** | `tests/integration/`, `tests/security/`, `tests/leaks/` | Service Worker `sw.js` (100% V8 line & branch coverage), XSS & CRLF header injection & `__proto__` draft pollution defenses, and ObjectURL / `AudioContext` / DOM listener / `destroy()` leak sentinels. |
-| **Layer 6 — Fuzz & Performance Budgets** | `tests/fuzz/fuzz.test.js`, `tests/perf/perf.test.js` | 670+ seeded PRNG fuzz iterations (incl. NaN/Inf/clipped PCM) + algorithmic, 4-min DSP, 1,000-line DOM patching, and 60fps `WaveformView` budgets. |
-| **Layer 7 — Full-App E2E, Shortcuts, WCAG Contrast & A11y** | `tests/e2e/*.e2e.test.js` | Real `index.html` in isolated iframes testing real audio playback, every sync mode, every keyboard shortcut (incl. `Home`, `Delete`, `-`/`=`, `Meta+Z`, `Ctrl+Shift+Z`, focused-button `Enter`), and 6 responsive breakpoints (`376px`–`1920px`) with WCAG contrast math, mobile touch targets, zero overflow/overlap, and classic palette guards. |
-| **Layer 8 — Real Top-Level Deployment & Visual Regression** | `tests/runner/top_level_e2e.py`, `tests/runner/visual.py`, `tests/visual/baselines/` | Real top-level Chromium `/lyricsync/` subpath + strict CSP + Service Worker offline reload & sync, direct `file:///` protocol core workflow + friendly Auto Generate guard, CDP `HeapProfiler.collectGarbage` leak stress gate, and 9 golden CDP PNG pixel-diff visual baselines (with red diff PNGs on failure). |
-| **Layer 9 — V8 Line/Branch/Per-File Coverage & Mutation Testing** | `tests/runner/coverage.py`, `tests/mutation/mutate.py` | Multi-target CDP V8 Line + Branch + Function coverage (including `whisperWorker.js` & `sw.js`) with LCOV + HTML reports and hard CI gates (**≥ 92% overall line**, **≥ 85% overall branch**, **≥ 96% core+domain line**, **≥ 90% core+domain branch**, **≥ 85% per-file line floor**), plus 22-mutant Core+Domain mutation testing (`≥ 85%` gate; verified at `100%`). |
-| **Layer 10 — 7-Job Multi-Engine GitHub Actions CI** | `.github/workflows/ci.yml` | `static-sast-audit` → `chromium-full-and-coverage` (shuffled + V8 gates + LCOV/HTML artifacts) + `firefox-compatibility` (required shuffled pass) + `real-deployment-and-visual` + `webkit-safari-compatibility` (macOS `safaridriver`) + scheduled/manual `mutation-testing` (`[test-mutation]`) & `live-whisper-wasm-accuracy` (`[test-wasm]`). |
+| **Layer 0 - Static, SAST & Hygiene Audit** | `tests/checks/static-audit.ps1`, `static-audit.py` | Duplicate HTML IDs, `js/app.js` `byId()` ↔ `index.html` binding parity, broken/root-relative paths, `index.html` ↔ `sw.js` parity, worker relative ES imports, `'use strict'`, CSS balance, `manifest.json`/`icon.svg`, SAST sinks (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, inline `on*=`, `javascript:`, `document.write`, `eval`, `new Function` across `js/` + `sw.js`), strictly no embed-lyrics UI, pinned CDN URLs, and classic palette guard (`#131417`, `#000000`, `#1f2839`, `#49fc7c`, `#2874ed`, `#22b9e3`, `#f5ff00`, `#ff6bd6`, `#121212`). |
+| **Layer 1 - Unit & Real Worker Suites** | `tests/unit/*.test.js` | Every JS module across Core, Domain, Services, Controllers, Commands, all 13 UI Views (with deterministic `FakeClock` timer tests), `whisperChunkHelpers.js`, and real Module Web Worker execution of `js/workers/whisperWorker.js` against the local `/__mock_cdn/transformers.js` mock CDN (97.8% real V8 coverage). |
+| **Layer 2 - Combinatorial Matrix & State Machine** | `tests/matrix/*.test.js` | Exhaustive cross-surface option interlinking (Options ↔ More ▾ ↔ Auto Generate ↔ Sync Studio ↔ Karaoke ↔ Import ↔ Undo/Redo), 7 valid sync modes × 5 export formats × re-import round-trips (35 cells), and 500-step seeded stateful Store state-machine fuzzing with snapshot isomorphism. |
+| **Layer 3 - Quantitative DSP & Audio Physics** | `tests/dsp/*.dsp.test.js` | FFT frequency response & stereo SNR dB gain for `VocalIsolator`, transient click rejection, and 250 Hz / 3 kHz Butterworth crossover separation & pink-noise cream base overlap for the Spotify Mix 3-band waveform. |
+| **Layer 4 - Musical Alignment Accuracy Corpus** | `tests/accuracy/aligner-corpus.test.js`, `live-whisper-bench.py` | 13 real-song alignment scenarios (3s/15s/45s intros, 20s bridges, 3× chorus, earliest-chorus anchoring, 40% Whisper WER, fast rap, CJK/Spanish/Arabic, Dual+Word) plus scheduled/`[test-wasm]` live Whisper WASM stereo music accuracy gate. |
+| **Layer 5 - Integration, Security & Resource Leaks** | `tests/integration/`, `tests/security/`, `tests/leaks/` | Service Worker `sw.js` (100% V8 line & branch coverage), XSS & CRLF header injection & `__proto__` draft pollution defenses, and ObjectURL / `AudioContext` / DOM listener / `destroy()` leak sentinels. |
+| **Layer 6 - Fuzz & Performance Budgets** | `tests/fuzz/fuzz.test.js`, `tests/perf/perf.test.js` | 670+ seeded PRNG fuzz iterations (incl. NaN/Inf/clipped PCM) + algorithmic, 4-min DSP, 1,000-line DOM patching, and 60fps `WaveformView` budgets. |
+| **Layer 7 - Full-App E2E, Shortcuts, WCAG Contrast & A11y** | `tests/e2e/*.e2e.test.js` | Real `index.html` in isolated iframes testing real audio playback, every sync mode, every keyboard shortcut (incl. `Home`, `Delete`, `-`/`=`, `Meta+Z`, `Ctrl+Shift+Z`, focused-button `Enter`), and 6 responsive breakpoints (`376px`–`1920px`) with WCAG contrast math, mobile touch targets, zero overflow/overlap, and classic palette guards. |
+| **Layer 8 - Real Top-Level Deployment & Visual Regression** | `tests/runner/top_level_e2e.py`, `tests/runner/visual.py`, `tests/visual/baselines/` | Real top-level Chromium `/lyricsync/` subpath + strict CSP + Service Worker offline reload & sync, direct `file:///` protocol core workflow + friendly Auto Generate guard, CDP `HeapProfiler.collectGarbage` leak stress gate, and 9 golden CDP PNG pixel-diff visual baselines (with red diff PNGs on failure). |
+| **Layer 9 - V8 Line/Branch/Per-File Coverage & Mutation Testing** | `tests/runner/coverage.py`, `tests/mutation/mutate.py` | Multi-target CDP V8 Line + Branch + Function coverage (including `whisperWorker.js` & `sw.js`) with LCOV + HTML reports and hard CI gates (**≥ 92% overall line**, **≥ 85% overall branch**, **≥ 96% core+domain line**, **≥ 90% core+domain branch**, **≥ 85% per-file line floor**), plus 22-mutant Core+Domain mutation testing (`≥ 85%` gate; verified at `100%`). |
+| **Layer 10 - 7-Job Multi-Engine GitHub Actions CI** | `.github/workflows/ci.yml` | `static-sast-audit` → `chromium-full-and-coverage` (shuffled + V8 gates + LCOV/HTML artifacts) + `firefox-compatibility` (required shuffled pass) + `real-deployment-and-visual` + `webkit-safari-compatibility` (macOS `safaridriver`) + scheduled/manual `mutation-testing` (`[test-mutation]`) & `live-whisper-wasm-accuracy` (`[test-wasm]`). |
 
 ### Running Tests Locally
 
@@ -379,7 +379,7 @@ pwsh -NoProfile -File tests/run-tests.ps1 -Browser both -Grep "Classic"
 # Update visual regression PNG baselines after intentional UI changes
 pwsh -NoProfile -File tests/run-tests.ps1 -Browser chromium -SkipStatic -SkipSuite -UpdateBaselines
 
-# Cross-platform Python 3 runner (Linux/macOS/Windows — zero pip dependencies)
+# Cross-platform Python 3 runner (Linux/macOS/Windows - zero pip dependencies)
 python3 tests/run-tests.py --browser both --mode all --shuffle --coverage --deployment --visual --lcov test-results/lcov.info --html-coverage test-results/coverage.html
 python3 tests/mutation/mutate.py --min-score 85
 ```
@@ -398,4 +398,4 @@ You can also open `tests/test.html` directly in any browser for an interactive r
 - **AI Auto-Sync says `file://` is blocked**: Open Lyricsync over GitHub Pages (`https://`) or a local HTTP server (`http://localhost:...`). Browsers block WebAssembly Module Workers from `file://` origins.
 - **Audio file fails to decode**: Verify the codec is supported by your browser (MP3 and WAV work universally; FLAC/OGG/M4A depend on OS/browser codecs). Click *"supported formats & browsers"* on Screen 2 for a quick matrix.
 - **Waveform does not appear**: Check **Options → Show Audio Waveform** is enabled, and note files larger than `120 MB` skip waveform decoding to prevent mobile browser out-of-memory crashes.
-- **Firefox Mobile saved `.lrc` as `.txt`**: Rename the downloaded file extension from `.txt` back to `.lrc` — the file contents are standard UTF-8 `.lrc`.
+- **Firefox Mobile saved `.lrc` as `.txt`**: Rename the downloaded file extension from `.txt` back to `.lrc` - the file contents are standard UTF-8 `.lrc`.

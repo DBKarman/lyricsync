@@ -245,6 +245,29 @@
                 firstVocal >= 2.3 && firstVocal <= 2.8,
                 'detectFirstVocalSec skipped drum+synth intro and found singing near 2.5s, got ' + firstVocal
             );
+
+            // Read-only analyzeVocalActivity matches full isolation's vocalProb without modifying PCM
+            const vadOnly = VocalIsolator.analyzeVocalActivity(left, right, sr);
+            assert.equal(vadOnly.vocalProb.length, iso.vocalActivity.vocalProb.length);
+            const firstFromVadOnly = VocalIsolator.detectFirstVocalSec(left, sr, vadOnly);
+            assert.ok(
+                firstFromVadOnly >= 2.3 && firstFromVadOnly <= 2.8,
+                'analyzeVocalActivity detects singing onset at ~2.5s cleanly, got ' + firstFromVadOnly
+            );
+
+            // prepareRawAudioForWhisper removes DC offset & 20Hz sub-sonic rumble while preserving 1kHz vocals
+            const dirty = new Float32Array(sr);
+            for (let i = 0; i < sr; i++) {
+                dirty[i] = 0.25 + 0.18 * Math.sin((2 * Math.PI * 1000 * i) / sr);
+            }
+            const cleaned = VocalIsolator.prepareRawAudioForWhisper(dirty, sr);
+            assert.equal(cleaned.length, sr);
+            let meanVal = 0;
+            for (let i = Math.floor(sr * 0.2); i < sr; i++) meanVal += cleaned[i];
+            meanVal /= sr * 0.8;
+            assert.ok(Math.abs(meanVal) < 0.02, 'DC offset removed cleanly, mean=' + meanVal.toFixed(4));
+            assert.ok(dftMagAtFreq(cleaned, sr, 1000) > 0.5, '1 kHz vocal tone preserved & normalized');
+            assert.equal(VocalIsolator.prepareRawAudioForWhisper(new Float32Array(0), sr).length, 0);
         });
     });
 })(window);

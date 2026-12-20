@@ -291,14 +291,19 @@
                 notifications: notif,
             });
 
-            // 1. Toggle isolateVocals & flagEstimated -> persisted across reopenings
+            // 1. Toggle tier, multilingual, isolateVocals (defaults OFF -> ON) & flagEstimated -> persisted across reopenings
             view.open();
+            assert.equal(bodyEl.querySelector('#autoSyncIsolateVocals').checked, false, 'Isolate vocals OFF by default');
+            bodyEl.querySelector('#autoSyncTier_fast').click();
+            bodyEl.querySelector('#autoSyncMultilingualToggle').click();
             bodyEl.querySelector('#autoSyncIsolateVocals').click();
             bodyEl.querySelector('#autoSyncFlagEstimated').click();
             bodyEl.querySelector('#autoSyncCancelBtn').click();
 
             view.open();
-            assert.equal(bodyEl.querySelector('#autoSyncIsolateVocals').checked, false, 'Isolate preference persisted');
+            assert.equal(bodyEl.querySelector('#autoSyncTier_fast').getAttribute('aria-pressed'), 'true', 'Tier preference persisted');
+            assert.equal(bodyEl.querySelector('#autoSyncMultilingualToggle').checked, true, 'Multilingual preference persisted');
+            assert.equal(bodyEl.querySelector('#autoSyncIsolateVocals').checked, true, 'Isolate preference persisted');
             assert.equal(bodyEl.querySelector('#autoSyncFlagEstimated').checked, false, 'Flag preference persisted');
 
             // 2. Zero vocals detected -> warns user clearly
@@ -503,6 +508,90 @@
                 Services.AutoSync.MODELS.some(function (m) { return /whisper-small\.en/.test(m.id); }),
                 'MODELS includes Whisper Small English'
             );
+            assert.equal(Services.AutoSync.resolveModelId('fast', false), 'onnx-community/whisper-tiny.en_timestamped');
+            assert.equal(Services.AutoSync.resolveModelId('balanced', true), 'onnx-community/whisper-base_timestamped');
+            assert.equal(Services.AutoSync.resolveModelId('accurate', false), 'onnx-community/whisper-small.en_timestamped');
+            assert.deepEqual(
+                Services.AutoSync.parseModelSpec('onnx-community/whisper-small_timestamped'),
+                { tierId: 'accurate', multilingual: true }
+            );
+
+            // Complementary Pass 2 when isolateVocals is OFF (default): Pass 1 uses raw audio + analyzeVocalActivity,
+            // Pass 2 automatically invokes full isolateVocals on the missed gap!
+            let rawPassIsoCalls = 0;
+            let rawPassVadCalls = 0;
+            const rawTwoPassSvc = Services.AutoSync.createAutoSyncService({
+                aligner: Domain.Aligner,
+                vocalIsolator: {
+                    prepareRawAudioForWhisper: function (p) { return new Float32Array(p); },
+                    analyzeVocalActivity: function () {
+                        rawPassVadCalls++;
+                        return { vocalProb: new Float32Array(200).fill(0.8), flux: new Float32Array(200), frameSec: 0.2 };
+                    },
+                    isolateVocals: function (l) {
+                        rawPassIsoCalls++;
+                        return { pcm: new Float32Array(l), usedStereoCenterMask: true, usedHpss: true };
+                    },
+                    detectFirstVocalSec: function () { return 2.0; },
+                    computeVocalEnvelope: function () { return null; },
+                },
+                decodeAudio: function () {
+                    return Promise.resolve({ pcm: rawMono, left: rawMono, right: rawMono, duration: 40 });
+                },
+                workerFactory: function () {
+                    return {
+                        onmessage: null,
+                        onerror: null,
+                        terminate: function () {},
+                        postMessage: function (msg) {
+                            const self = this;
+                            setTimeout(function () {
+                                if (msg.type === 'transcribe') {
+                                    self.onmessage({
+                                        data: {
+                                            type: 'result',
+                                            requestId: msg.requestId,
+                                            supportsRange: true,
+                                            chunks: [
+                                                { text: 'Opening', timestamp: [2.0, 2.4] },
+                                                { text: 'line', timestamp: [2.4, 2.8] },
+                                                { text: 'Closing', timestamp: [25.0, 25.4] },
+                                                { text: 'line', timestamp: [25.4, 25.8] },
+                                            ],
+                                        },
+                                    });
+                                } else if (msg.type === 'transcribe_range') {
+                                    self.onmessage({
+                                        data: {
+                                            type: 'result',
+                                            requestId: msg.requestId,
+                                            chunks: [
+                                                { text: 'Buried', timestamp: [10.0, 10.4] },
+                                                { text: 'vocal', timestamp: [10.4, 10.8] },
+                                                { text: 'Second', timestamp: [14.0, 14.4] },
+                                                { text: 'buried', timestamp: [14.4, 14.8] },
+                                            ],
+                                        },
+                                    });
+                                }
+                            }, 5);
+                        },
+                    };
+                },
+            });
+            const rawPassRes = await rawTwoPassSvc.run({
+                file: stereoWav,
+                lines: [
+                    { text: 'Opening line' },
+                    { text: 'Buried vocal' },
+                    { text: 'Second buried' },
+                    { text: 'Closing line' },
+                ],
+            });
+            assert.equal(rawPassVadCalls, 1, 'Pass 1 raw audio ran read-only analyzeVocalActivity');
+            assert.equal(rawPassIsoCalls, 1, 'Pass 2 automatically ran full vocal isolation on missed gap');
+            assert.equal(rawPassRes.matchedLineCount, 4);
+            rawTwoPassSvc.dispose();
 
             // AudioService edge branches: duration=0 seek no-op, unmute from volume 0, stepPlaybackRate bounds, play rejection
             const fakeAudioEl = document.createElement('audio');

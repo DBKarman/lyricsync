@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'lyricsync-v6.0.0';
+const CACHE_NAME = 'lyricsync-v6.1.0';
 const ASSETS = [
     './',
     './index.html',

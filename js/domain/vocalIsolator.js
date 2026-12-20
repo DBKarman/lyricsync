@@ -180,6 +180,7 @@
             };
         }
 
+        const analysisOnly = Boolean(opts.analysisOnly);
         const useStereo = opts.disableCenterMask ? false : hasStereoSeparation(left, right);
         const useHpss = opts.disableHpss ? false : nSamples >= FFT_SIZE * 3;
         const beta = typeof opts.sideSuppression === 'number' ? opts.sideSuppression : 1.75;
@@ -194,7 +195,7 @@
         const vocBinLo = Math.max(2, Math.floor(240 / binHz));
         const vocBinHi = Math.min(half - 2, Math.ceil(3600 / binHz));
 
-        const out = new Float32Array(nSamples);
+        const out = analysisOnly ? null : new Float32Array(nSamples);
         const mRe = new Float32Array(FFT_SIZE);
         const mIm = new Float32Array(FFT_SIZE);
         const sRe = new Float32Array(FFT_SIZE);
@@ -406,13 +407,15 @@
             const centerRatio = vocBinsCount > 0 ? centerSum / vocBinsCount : 1;
             actProb[outFrame] = Math.max(0, Math.min(1, bandRatio * (0.45 + 0.55 * harmRatio) * centerRatio));
 
-            fft1024(mRe, mIm, true);
+            if (!analysisOnly) {
+                fft1024(mRe, mIm, true);
 
-            const outStart = outFrame * HOP_SIZE - HOP_SIZE;
-            for (let i = 0; i < FFT_SIZE; i++) {
-                const idx = outStart + i;
-                if (idx >= 0 && idx < nSamples) {
-                    out[idx] += mRe[i];
+                const outStart = outFrame * HOP_SIZE - HOP_SIZE;
+                for (let i = 0; i < FFT_SIZE; i++) {
+                    const idx = outStart + i;
+                    if (idx >= 0 && idx < nSamples) {
+                        out[idx] += mRe[i];
+                    }
                 }
             }
         }
@@ -431,20 +434,22 @@
         }
 
         // Gentle peak normalization so vocals sit cleanly in Whisper's expected dynamic range
-        let maxAbs = 0;
-        for (let i = 0; i < nSamples; i++) {
-            const a = Math.abs(out[i]);
-            if (a > maxAbs) maxAbs = a;
-        }
-        if (maxAbs > 1e-5) {
-            const scale = Math.min(3.5, 0.92 / maxAbs);
+        if (!analysisOnly) {
+            let maxAbs = 0;
             for (let i = 0; i < nSamples; i++) {
-                out[i] *= scale;
+                const a = Math.abs(out[i]);
+                if (a > maxAbs) maxAbs = a;
+            }
+            if (maxAbs > 1e-5) {
+                const scale = Math.min(3.5, 0.92 / maxAbs);
+                for (let i = 0; i < nSamples; i++) {
+                    out[i] *= scale;
+                }
             }
         }
 
         return {
-            pcm: out,
+            pcm: out || new Float32Array(0),
             usedStereoCenterMask: useStereo,
             usedHpss: useHpss,
             vocalActivity: {
@@ -454,6 +459,50 @@
                 frameSec: frameSec,
             },
         };
+    }
+
+    /**
+     * Read-only spectral vocal-activity analysis (skips inverse FFT & synthesis).
+     * Allows raw natural audio to be fed to Whisper while still powering Vocal-VAD windowing,
+     * onset attack snapping, and solo-skipping interpolation.
+     */
+    function analyzeVocalActivity(left, right, sampleRate) {
+        return isolateVocals(left, right, sampleRate, { analysisOnly: true }).vocalActivity;
+    }
+
+    /**
+     * Clean raw mono audio for Whisper without spectral isolation artifacts:
+     * removes DC offset & < 75 Hz sub-sonic rumble via a single-pole high-pass filter,
+     * then softly peak-normalizes to 0.92.
+     */
+    function prepareRawAudioForWhisper(pcm, sampleRate) {
+        if (!pcm || pcm.length === 0) return new Float32Array(0);
+        const sr = sampleRate || 16000;
+        const n = pcm.length;
+        const out = new Float32Array(n);
+        const rc = 1 / (2 * Math.PI * 75);
+        const dt = 1 / sr;
+        const alpha = rc / (rc + dt);
+
+        let prevX = pcm[0];
+        let prevY = 0;
+        let maxAbs = 0;
+        for (let i = 0; i < n; i++) {
+            const x = pcm[i];
+            const y = alpha * (prevY + x - prevX);
+            prevX = x;
+            prevY = y;
+            out[i] = y;
+            const a = Math.abs(y);
+            if (a > maxAbs) maxAbs = a;
+        }
+        if (maxAbs > 1e-5) {
+            const scale = Math.min(3.5, 0.92 / maxAbs);
+            for (let i = 0; i < n; i++) {
+                out[i] *= scale;
+            }
+        }
+        return out;
     }
 
     /**
@@ -544,6 +593,8 @@
         buildVocalEqCurve: buildVocalEqCurve,
         hasStereoSeparation: hasStereoSeparation,
         isolateVocals: isolateVocals,
+        analyzeVocalActivity: analyzeVocalActivity,
+        prepareRawAudioForWhisper: prepareRawAudioForWhisper,
         computeVocalEnvelope: computeVocalEnvelope,
         detectFirstVocalSec: detectFirstVocalSec,
     };

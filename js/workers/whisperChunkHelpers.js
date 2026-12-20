@@ -6,7 +6,7 @@ export const STEP_SECONDS = 26;
 // well-known multi-word outro hallucinations. Bare single words like "music" or "silence"
 // are intentionally NOT filtered because they are legitimate sung lyrics.
 const HALLUCINATION_REGEX =
-    /^(?:\[[^\]]*\]|\([^)]*\)|[♪♫♬\s.,!?;:\-–—"'`~*]+|(?:thanks?\s+for\s+watching|thank\s+you\s+for\s+watching|please\s+subscribe|subscribe\s+to\s+my\s+channel|subtitles?\s+by\b.*)[.!?\s]*)$/i;
+    /^(?:\[[^\]]*\]|\([^)]*\)|[♪♫♬\s.,!?;:\-\u2013\u2014"'`~*]+|(?:thanks?\s+for\s+watching|thank\s+you\s+for\s+watching|please\s+subscribe|subscribe\s+to\s+my\s+channel|subtitles?\s+by\b.*)[.!?\s]*)$/i;
 
 // Whisper hallucination loops repeat one token many times; genuine sung repetition
 // ("na na na na na", "oh oh oh oh") is kept up to this length.

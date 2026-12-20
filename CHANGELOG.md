@@ -3,15 +3,29 @@
 All notable changes to Lyricsync are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org/).
 
+## [6.1.0] - 2026-12-20
+
+Audio Accuracy Engine upgrade and cleaner Auto Generate controls.
+
+### Added
+- **3-Tier Accuracy Engine Selector**: Replaced the model dropdown with three visual options showing download sizes underneath: **Fast** (`~39 MB`), **Balanced** (`~73 MB`, default), and **Accurate** (`~150 MB`).
+- **Multilanguage Toggle**: Added a dedicated Multilanguage toggle (99 languages) with an inline warning (`Decreases accuracy for English songs`) that reveals the Vocal Language selector when enabled.
+- **Read-Only Spectral Vocal-Activity Analysis & Raw Audio Conditioning**: Added `analyzeVocalActivity()` and `prepareRawAudioForWhisper()` (DC-offset removal, gentle 75 Hz sub-sonic rumble high-pass, and soft peak normalization) so raw natural audio keeps full Vocal-VAD intro/solo skipping, vocal-onset snapping, and solo-skipping interpolation without spectral isolation artifacts.
+- **Complementary Dual-Strategy Pass 2 Gap Recovery**: When Isolate Vocals is OFF (default), Pass 1 runs on clean raw audio and Pass 2 automatically applies full Mid/Side + 2D HPSS vocal isolation strictly to missed gaps buried under heavy instruments.
+
+### Changed
+- **Isolate Vocals Default OFF**: Changed `Isolate vocals from music` to default OFF with an inline warning (`May improve accuracy for some songs, not recommended`).
+
+---
+
 ## [6.0.0] - 2026-12-20
 
 Complete architecture, syncing, AI, waveform, UX, and testing overhaul while preserving the classic Lyricsync look on desktop and mobile.
 
 ### Added
 - **In-Browser Auto Generate (`BETA`)**:
-  - Local WebAssembly Whisper transcription (`Transformers.js v3`) running in a dedicated Web Worker with quantized **Whisper Base** (~73 MB, default), **Whisper Small** (~150 MB), and **Whisper Tiny** (~39 MB) in English-only and 99-language Multilingual variants, cached offline after first download.
-  - Pure-JS single-pass vocal isolation combining **2D Harmonic-Percussive Source Separation (HPSS)**, **Mid/Side stereo center-channel Wiener masking**, vocal formant EQ, and vocal-activity detection.
-  - Vocal-VAD windowing, overlap midpoint stitching, hierarchical forced alignment (with compound/split word matching, outlier pruning, vocal-onset snapping, solo-skipping interpolation, and syllable-weighted Enhanced LRC timings), and automatic two-pass gap recovery.
+  - Local WebAssembly Whisper transcription (`Transformers.js v3`) running in a dedicated Web Worker with quantized Whisper Tiny (~39 MB), Base (~73 MB), and Small (~150 MB) models, cached offline after first download.
+  - Pure-JS single-pass STFT vocal isolation (2D Harmonic-Percussive Source Separation + Mid/Side stereo center-channel Wiener masking + vocal formant EQ), Vocal-VAD windowing, overlap midpoint stitching, hierarchical forced alignment (compound/split word matching, temporal outlier pruning, anchor-bounded local re-alignment, syllable-weighted Enhanced LRC timings), and targeted Pass 2 gap recovery.
   - Uncertain/estimated line flagging (`⚑`) with a 5-second red/yellow alert flash (10 pulses) on completion, live elapsed timer, offline cache indicator, overwrite notice, and 1-click Undo (`Ctrl+Z`).
 - **3-Band Audio Waveform Visualizer**:
   - Spotify Mix / Rekordbox style dark-mode 3-band polygon waveform (`Lows`, `Mids`, `Highs`, overlap blend layers over `#121212`) with clickable/draggable seeking, double-click play/pause, hover time readout, and synced/flagged/out-of-order markers.
@@ -33,7 +47,7 @@ Complete architecture, syncing, AI, waveform, UX, and testing overhaul while pre
 
 ### Changed
 - Replaced the top-bar Options button permanently with a clean cog icon (`⚙`), added guided `Next ->` buttons on Screens 1-3, unified the cyan audio picker across browsers, added an optional `Synced By` (`[by:...]`) tag, and updated footer attribution to `Made with ❤️ by DBK` (auto-hidden below `1100px`).
-- Standardized repository files (`LICENSE`, `CHANGELOG.md`, `DOCUMENTATION.md`) and replaced UI em/en dashes with `-`.
+- Standardized repository files (`LICENSE`, `CHANGELOG.md`, `DOCUMENTATION.md`).
 
 ### Fixed
 - Eliminated `innerHTML` XSS and HTML entity bugs, keyboard shortcut leaks inside inputs, centisecond rounding issues, timer/listener/ObjectURL leaks, GitHub Pages subpath links, word-timestamp loss on typo edits, intra-line word ordering, premature `Generate File` wrapping at `660px`-`919px`, and badge contrast issues.

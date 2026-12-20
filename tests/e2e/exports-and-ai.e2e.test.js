@@ -175,7 +175,10 @@
             directAiBtn.click();
             assert.includes(env.byId('modalTitle').textContent, 'Auto Generate');
             assert.includes(env.byId('modalTitle').textContent, 'BETA');
-            assert.equal(env.byId('autoSyncIsolateVocals').checked, true, 'Vocal isolation enabled by default');
+            assert.equal(env.byId('autoSyncIsolateVocals').checked, false, 'Vocal isolation disabled by default');
+            assert.includes(env.byId('modalBody').textContent, 'May improve accuracy for some songs, not recommended');
+            assert.includes(env.byId('modalBody').textContent, 'Decreases accuracy for English songs');
+            assert.ok(env.byId('autoSyncTier_fast') && env.byId('autoSyncTier_balanced') && env.byId('autoSyncTier_accurate'));
             assert.ok(env.byId('modalBody').querySelectorAll('.alphaTag').length >= 2, 'Word-by-Word & Dual-Language checkboxes labeled ALPHA');
 
             // Option Interlinking: turning ON Word-by-Word & Dual-Language in Auto Generate immediately updates Options, More ▾ & PlayerBar!
@@ -216,11 +219,10 @@
             env.byId('autoSyncIncludeWords').click();
 
             assert.includes(env.byId('modalTitle').textContent, 'Auto Generate');
-            const modelSel = env.byId('autoSyncModelSelect');
+            const multiToggle = env.byId('autoSyncMultilingualToggle');
             const langSel = env.byId('autoSyncLangSelect');
             assert.ok(langSel.parentElement.classList.contains('hidden'));
-            modelSel.value = 'onnx-community/whisper-base_timestamped';
-            modelSel.dispatchEvent(new env.win.Event('change', { bubbles: true }));
+            multiToggle.click();
             assert.ok(!langSel.parentElement.classList.contains('hidden'));
 
             // Test mid-run cancellation when closing modal via X button

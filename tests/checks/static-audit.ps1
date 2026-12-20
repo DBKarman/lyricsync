@@ -124,10 +124,18 @@ foreach ($color in @('#131417', '#000000', '#1f2839', '#49fc7c', '#2874ed', '#22
     if ($css.ToLowerInvariant().IndexOf($color) -lt 0) { Add-AuditError "style.css missing required palette color $color" }
 }
 
-# 5. UI Hygiene: Zero em-dashes & strictly NO embed-lyrics
-$htmlNoComments = [regex]::Replace($html, '<!--[\s\S]*?-->', '')
-if ($htmlNoComments.Contains([char]0x2014)) { Add-AuditError "UI em-dash found in index.html (use '-' instead)" }
-if ($manifestRaw.Contains([char]0x2014)) { Add-AuditError "UI em-dash found in manifest.json (use '-' instead)" }
+# 5. Repo-Wide Hygiene: Strictly ZERO literal em-dashes anywhere & NO embed-lyrics feature
+$textExts = @('.js', '.html', '.css', '.md', '.json', '.ps1', '.py', '.yml', '.yaml')
+$allTextFiles = Get-ChildItem -Path $repoRoot -Recurse -File | Where-Object {
+    $_.FullName -notmatch '\\\.git\\|\\test-results\\|\\__pycache__\\' -and ($textExts -contains $_.Extension.ToLowerInvariant())
+}
+foreach ($tf in $allTextFiles) {
+    $tRaw = Get-Content -Raw -LiteralPath $tf.FullName -Encoding UTF8
+    if ($tRaw -and $tRaw.Contains([char]0x2014)) {
+        $tRel = $tf.FullName.Substring($repoRoot.Length + 1) -replace '\\', '/'
+        Add-AuditError "Literal em-dash (U+2014) found in $tRel (use '-' instead)"
+    }
+}
 $moreMenuCode = Strip-JsComments (Get-Content -Raw -LiteralPath (Resolve-RepoPath "js/ui/moreMenuView.js"))
 if ($moreMenuCode -match '(?i)[''"][^''"]*embed[^''"]*[''"]') { Add-AuditError "Forbidden 'embed lyrics' UI string found in js/ui/moreMenuView.js" }
 
@@ -145,9 +153,6 @@ foreach ($f in (@($allProdJs) + @($swItem))) {
     if ($rel -notmatch '^js/workers/' -and $src -notmatch "'use strict';") { Add-AuditError "Classic script $rel is missing 'use strict';" }
     foreach ($cm in [regex]::Matches($src, 'https://cdn\.jsdelivr\.net/[^\s''"]+')) {
         if ($cm.Value -notmatch '@\d+\.\d+\.\d+') { Add-AuditError "Unpinned CDN URL in ${rel}: $($cm.Value)" }
-    }
-    if ($rel -match '^js/(ui|commands|controllers|services)/' -and $code.Contains([char]0x2014)) {
-        Add-AuditError "UI em-dash found in $rel (use '-' instead)"
     }
 }
 

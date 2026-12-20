@@ -809,22 +809,40 @@
             view.open();
             assert.includes(notif.warn.lastArgs[0], 'enter lyrics');
 
-            // Open modal, switch to multilingual model, run
+            // Open modal, verify 3 tiers (Fast/Balanced/Accurate) with sizes, toggle Multilanguage, run
             store.setRawLyrics('Line 1');
             store.reconcileFromRawLyrics();
             view.open();
 
-            const modelSel = bodyEl.querySelector('#autoSyncModelSelect');
-            const langSel = bodyEl.querySelector('#autoSyncLangSelect');
-            assert.ok(langSel.parentElement.classList.contains('hidden'), 'Language hidden for English-only model');
+            const fastBtn = bodyEl.querySelector('#autoSyncTier_fast');
+            const balBtn = bodyEl.querySelector('#autoSyncTier_balanced');
+            const accBtn = bodyEl.querySelector('#autoSyncTier_accurate');
+            assert.ok(fastBtn && balBtn && accBtn, 'All 3 tier buttons rendered');
+            assert.includes(fastBtn.textContent, 'Fast');
+            assert.includes(fastBtn.textContent, '~39 MB');
+            assert.includes(balBtn.textContent, 'Balanced');
+            assert.includes(balBtn.textContent, '~73 MB');
+            assert.includes(accBtn.textContent, 'Accurate');
+            assert.includes(accBtn.textContent, '~150 MB');
+            assert.equal(balBtn.getAttribute('aria-pressed'), 'true', 'Balanced selected by default');
+            assert.equal(bodyEl.querySelector('#autoSyncIsolateVocals').checked, false, 'Isolate vocals OFF by default');
+            assert.includes(bodyEl.textContent, 'not recommended');
+            assert.includes(bodyEl.textContent, 'Decreases accuracy for English');
 
-            const multiModel = fakeAutoSync.MODELS.find(function (m) { return m.multilingual; });
-            modelSel.value = multiModel.id;
-            modelSel.dispatchEvent(new Event('change'));
-            assert.equal(langSel.parentElement.classList.contains('hidden'), false, 'Language visible for multilingual model');
+            const multiCb = bodyEl.querySelector('#autoSyncMultilingualToggle');
+            const langSel = bodyEl.querySelector('#autoSyncLangSelect');
+            assert.equal(multiCb.checked, false);
+            assert.ok(langSel.parentElement.classList.contains('hidden'), 'Language hidden when Multilanguage is OFF');
+
+            accBtn.click();
+            assert.equal(accBtn.getAttribute('aria-pressed'), 'true');
+            multiCb.checked = true;
+            multiCb.dispatchEvent(new Event('change'));
+            assert.equal(langSel.parentElement.classList.contains('hidden'), false, 'Language visible when Multilanguage is ON');
 
             bodyEl.querySelector('#autoSyncStartBtn').click();
             await U.sleep(20);
+            assert.equal(fakeAutoSync.run.lastArgs[0].modelId, 'onnx-community/whisper-small_timestamped');
             assert.equal(store.getState().lines[0].time, 2.0);
             assert.equal(modal.isOpen(), false);
         });
