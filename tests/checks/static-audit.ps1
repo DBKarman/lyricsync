@@ -209,6 +209,31 @@ if (-not (Test-Path -LiteralPath $appleIconPath)) {
     }
 }
 
+# 8. SEO & Search Indexing Integrity (robots.txt, sitemap.xml, favicons, og-image.png, JSON-LD)
+foreach ($seoFile in @("robots.txt", "sitemap.xml", "favicon.ico", "favicon-48x48.png", "icon-192.png", "og-image.png")) {
+    if (-not (Test-Path -LiteralPath (Resolve-RepoPath $seoFile))) {
+        Add-AuditError "Missing SEO asset: $seoFile"
+    }
+}
+$jsonLdMatch = [regex]::Match($html, '<script\s+type="application/ld\+json">([\s\S]*?)</script>')
+if (-not $jsonLdMatch.Success) {
+    Add-AuditError "index.html missing application/ld+json structured data"
+} else {
+    try {
+        $null = $jsonLdMatch.Groups[1].Value | ConvertFrom-Json
+    } catch {
+        Add-AuditError "index.html JSON-LD failed JSON validation: $($_.Exception.Message)"
+    }
+}
+if (Test-Path -LiteralPath (Resolve-RepoPath "sitemap.xml")) {
+    try {
+        [xml]$smXml = Get-Content -Raw -LiteralPath (Resolve-RepoPath "sitemap.xml")
+        if ($smXml.DocumentElement.LocalName -ne 'urlset') { Add-AuditError "sitemap.xml root must be <urlset>" }
+    } catch {
+        Add-AuditError "sitemap.xml failed XML validation: $($_.Exception.Message)"
+    }
+}
+
 if ($errors.Count -gt 0) {
     Write-Host "STATIC AUDIT FAILED ($($errors.Count) error(s)):" -ForegroundColor Red
     foreach ($e in $errors) { Write-Host "  - $e" -ForegroundColor Red }

@@ -229,11 +229,38 @@ body::-webkit-scrollbar {
     padding: 6px 0.5%;
     border: 0;
     width: 100%;
+    min-height: calc(100vh - 90px);
     height: calc(100vh - 90px);
-    flex: 1;
+    flex: 1 0 auto;
     color: #ffffff;
     font-family: inherit;
     font-size: 14px;
+}
+
+.seoAboutSection {
+    background-color: #181a1f;
+    border-top: 1px solid #2a2d33;
+    padding: 18px 20px;
+    color: #c2d4e8;
+    font-size: 0.88em;
+    line-height: 1.55;
+}
+
+.seoAboutSection h2 {
+    margin: 0 0 6px;
+    font-size: 1.05em;
+    color: #22b9e3;
+}
+
+.seoAboutSection p {
+    margin: 0;
+    max-width: 960px;
+}
+
+.seoAboutSection code {
+    color: #49fc7c;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.95em;
 }
 
 #enterLyricsScreen textarea.drag-over {

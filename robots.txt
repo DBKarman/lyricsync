@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /lyricsync/tests/
+
+Sitemap: https://dbkarman.github.io/lyricsync/sitemap.xml

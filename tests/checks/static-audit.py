@@ -242,6 +242,26 @@ def main():
         if "apple-touch-icon.png" not in sw_assets:
             errors.append("apple-touch-icon.png is missing from sw.js ASSETS")
 
+    # 8. SEO & Search Indexing Integrity (robots.txt, sitemap.xml, favicons, og-image.png, JSON-LD)
+    for seo_file in ("robots.txt", "sitemap.xml", "favicon.ico", "favicon-48x48.png", "icon-192.png", "og-image.png"):
+        if not exists(seo_file):
+            errors.append(f"Missing SEO asset: {seo_file}")
+    m_jsonld = re.search(r'<script\s+type="application/ld\+json">([\s\S]*?)</script>', html)
+    if not m_jsonld:
+        errors.append("index.html missing application/ld+json structured data")
+    else:
+        try:
+            json.loads(m_jsonld.group(1))
+        except Exception as exc:
+            errors.append(f"index.html JSON-LD failed JSON validation: {exc}")
+    if exists("sitemap.xml"):
+        try:
+            sm_root = ET.fromstring(read_text("sitemap.xml"))
+            if not sm_root.tag.endswith("urlset"):
+                errors.append("sitemap.xml root must be <urlset>")
+        except Exception as exc:
+            errors.append(f"sitemap.xml failed XML validation: {exc}")
+
     if errors:
         print(f"STATIC AUDIT FAILED ({len(errors)} error(s)):")
         for err in errors:

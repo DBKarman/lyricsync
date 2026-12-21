@@ -5,18 +5,36 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta
             name="description"
-            content="Lyricsync - Free, private, offline-capable .lrc synchronized lyrics creator and editor for music players."
+            content="Free online .lrc lyrics generator and sync editor. Sync lyrics to MP3, FLAC, WAV, or M4A locally in your browser with AI auto-sync, 3-band waveform, Enhanced LRC, SRT, and VTT."
         />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <meta name="author" content="DBKarman" />
         <meta name="theme-color" content="#000000" />
         <meta name="apple-mobile-web-app-title" content="Lyricsync" />
-        <meta property="og:title" content="Lyricsync - .lrc Generator &amp; Creator" />
+        <meta property="og:site_name" content="Lyricsync" />
+        <meta property="og:title" content="Lyricsync - Free .LRC Lyrics Generator &amp; Sync Editor" />
         <meta
             property="og:description"
-            content="Synchronize song lyrics line-by-line or word-by-word directly in your browser. Exports .lrc, Enhanced .lrc, .srt, and .vtt."
+            content="Free, private online .lrc lyrics creator and editor. Sync song lyrics line-by-line or word-by-word directly in your browser and export .lrc, Enhanced .lrc, .srt, and .vtt."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://dbkarman.github.io/lyricsync/" />
+        <meta property="og:image" content="https://dbkarman.github.io/lyricsync/og-image.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Lyricsync free .lrc lyrics generator and sync editor with 3-band audio waveform" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Lyricsync - Free .LRC Lyrics Generator &amp; Sync Editor" />
+        <meta
+            name="twitter:description"
+            content="Sync lyrics to MP3, FLAC, WAV, or M4A locally in your browser. Exports .lrc, Enhanced .lrc, .srt, and .vtt with zero uploads."
+        />
+        <meta name="twitter:image" content="https://dbkarman.github.io/lyricsync/og-image.png" />
+        <meta name="twitter:image:alt" content="Lyricsync .lrc lyrics generator preview" />
         <link rel="canonical" href="https://dbkarman.github.io/lyricsync/" />
+        <link rel="icon" href="favicon.ico" sizes="48x48" />
+        <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png" />
+        <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
         <link rel="icon" type="image/svg+xml" href="icon.svg" />
         <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
         <link rel="manifest" href="manifest.json" />
@@ -24,8 +42,80 @@
             name="google-site-verification"
             content="agrQ9dIW2IbFZfmnE1eSSz74bgLgNhQ2-eat7HYI1Nw"
         />
-        <title>lrc Generator/Creator | Lyricsync</title>
+        <title>Lyricsync - Free .LRC Lyrics Generator &amp; Sync Editor</title>
         <link rel="stylesheet" href="style.css" />
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {
+                        "@type": "WebSite",
+                        "name": "Lyricsync",
+                        "alternateName": ["Lyricsync .LRC Generator", "LRC Lyrics Creator"],
+                        "url": "https://dbkarman.github.io/lyricsync/"
+                    },
+                    {
+                        "@type": "WebApplication",
+                        "name": "Lyricsync",
+                        "url": "https://dbkarman.github.io/lyricsync/",
+                        "image": "https://dbkarman.github.io/lyricsync/og-image.png",
+                        "description": "Free, private, offline-capable online .lrc lyrics generator and sync editor. Synchronize lyrics to MP3, FLAC, WAV, OGG, or M4A directly in your browser and export Standard LRC, Enhanced LRC, SRT, VTT, or TXT.",
+                        "applicationCategory": "MultimediaApplication",
+                        "operatingSystem": "Any",
+                        "browserRequirements": "Requires JavaScript and HTML5 Web Audio",
+                        "softwareVersion": "6.1.0",
+                        "isAccessibleForFree": true,
+                        "offers": {
+                            "@type": "Offer",
+                            "price": "0",
+                            "priceCurrency": "USD"
+                        },
+                        "author": {
+                            "@type": "Person",
+                            "name": "DBKarman",
+                            "url": "https://github.com/DBKarman"
+                        },
+                        "featureList": [
+                            "Standard .lrc synchronized lyrics generator and editor",
+                            "Word-by-word Enhanced LRC karaoke timing",
+                            "In-browser AI Auto Generate via WebAssembly Whisper",
+                            "3-band audio waveform visualizer for precise seeking",
+                            "Multi-format export to .lrc, Enhanced .lrc, .srt, .vtt, and .txt",
+                            "100% browser-local and offline PWA with zero audio uploads"
+                        ]
+                    },
+                    {
+                        "@type": "FAQPage",
+                        "mainEntity": [
+                            {
+                                "@type": "Question",
+                                "name": "How do I create an .lrc synced lyrics file for free?",
+                                "acceptedAnswer": {
+                                    "@type": "Answer",
+                                    "text": "Paste your song lyrics in Step 1, load your MP3, FLAC, WAV, or M4A file in Step 2, enter the song name and artist in Step 3, then tap Sync Line (or press P / Shift) or run Auto Generate in Step 4 and click Generate File to download your .lrc file."
+                                }
+                            },
+                            {
+                                "@type": "Question",
+                                "name": "Are my audio files uploaded to a server?",
+                                "acceptedAnswer": {
+                                    "@type": "Answer",
+                                    "text": "No. Lyricsync runs 100% locally in your web browser, including waveform rendering, audio tag reading, and AI Auto Generate via WebAssembly. Your audio never leaves your device."
+                                }
+                            },
+                            {
+                                "@type": "Question",
+                                "name": "Which music players and formats does Lyricsync support?",
+                                "acceptedAnswer": {
+                                    "@type": "Answer",
+                                    "text": "Lyricsync exports Standard .lrc, Enhanced .lrc (word-by-word karaoke), SubRip .srt, WebVTT .vtt, and plain .txt files compatible with Poweramp, Musicolet, Symfonium, Navidrome, Jellyfin, Plex, MusicBee, foobar2000, and VLC."
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        </script>
     </head>
 
     <body>
@@ -137,6 +227,23 @@
                     placeholder="Copy &amp; paste lyrics into here (or drop an .lrc / .srt / .vtt file)&#10;You can find lyrics from e.g. Musixmatch"
                     spellcheck="false"
                 ></textarea>
+                <div class="seoAboutSection" aria-label="About Lyricsync">
+                    <h2>Free Online .LRC Lyrics Generator &amp; Sync Editor</h2>
+                    <p>
+                        Lyricsync is a free, private, offline-ready web app for creating and editing synchronized
+                        <code>.lrc</code> lyrics files directly in your browser. Paste or import lyrics, load any MP3,
+                        FLAC, WAV, OGG, or M4A track, sync line-by-line or word-by-word using the 3-band waveform or
+                        local WebAssembly AI Auto Generate, and export Standard <code>.lrc</code>, Enhanced
+                        <code>.lrc</code>, <code>.srt</code>, <code>.vtt</code>, or <code>.txt</code> files compatible
+                        with Poweramp, Musicolet, Symfonium, Navidrome, Jellyfin, Plex, MusicBee, foobar2000, and VLC.
+                        Nothing is ever uploaded to a server.
+                    </p>
+                </div>
+                <noscript>
+                    <p class="seoAboutSection">
+                        Lyricsync requires JavaScript to synchronize audio and lyrics locally in your browser.
+                    </p>
+                </noscript>
                 <span class="licence">
                     Made with ❤️ by
                     <a class="licenceLink noselect" href="https://github.com/DBKarman" target="_blank" rel="noopener">DBK</a>

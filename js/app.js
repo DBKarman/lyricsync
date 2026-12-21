@@ -2,7 +2,7 @@
     'use strict';
 
     const Lyricsync = global.Lyricsync;
-    const BASE_TITLE = 'lrc Generator/Creator | Lyricsync';
+    const BASE_TITLE = 'Lyricsync - Free .LRC Lyrics Generator & Sync Editor';
 
     function byId(id) {
         return document.getElementById(id);
